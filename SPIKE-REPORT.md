@@ -1,48 +1,33 @@
-# Beehaven Scope S0 — Spike Report
+# Beehaven Scope S0 & Pivot Research — Spike Report
 
-**Date:** November 27, 2026  
-**Verdict:** **GO** across all three technical bets and competitive differentiation.
-
----
-
-## A. Competitive Reality Check (Section 1.6)
-
-Each repository named in Section 1.6 was inspected live on GitHub / `docs.rs` on November 27, 2026:
-
-| Project | URLs Checked | Stack & Surface | License | Pairwise Conflict Matrix (`git merge-tree`)? | Test-Gated Merge Queue? | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Grove** | `https://github.com/MichaelVessia/grove` & `/issues` | Rust + FrankenTUI, `tmux`, `lazygit` | MIT | **No** | **No** (manual single-branch `m` merge) | 14 open issues; TUI-only, requires `tmux`. |
-| **cwt** | `https://docs.rs/crate/cwt/latest`, `https://github.com/0dragosh/cwt` & `/issues` | Rust `ratatui` TUI, `zellij`/`tmux` | MIT | **No** | **No** (delegates to `gh pr create`) | 3 open issues; ships `.patch` backup before deletion. |
-| **workz** | `https://docs.rs/crate/workz/latest`, `https://github.com/rohansx/workz` & `/issues` | Rust CLI + MCP server (TUI removed in `v0.9.0`) | MIT | **No** (`workz conflicts` only checks dirty-file name overlap, not `git merge-tree`) | **No** | 5 open issues; focuses on symlink/port/DB isolation. |
-| **Tend** | `https://github.com/knitli/tend` & `/issues` | Tauri 2 + Svelte 5 + `portable-pty` + `xterm.js` | MIT OR Apache-2.0 | **No** | **No** | **Archived (read-only) on June 16, 2026.** |
-| **Polypore** | `https://github.com/evanklem/polypore` & `/issues` | Rust `ratatui` TUI + `vt100` + `portable-pty` | MIT | **No** | **No** (prompt queue only) | 3 open issues; TUI rather than desktop GUI. |
-| **Crucible** | `https://github.com/The-R4V3N/Crucible` | Unreachable (HTTP 404) | N/A | N/A | N/A | Repository removed or private. |
-
-**Conclusion:** None of the surveyed tools ship a **pairwise cross-branch `git merge-tree` conflict matrix** or a **local test-gated sequential merge queue**, and the closest desktop workbench (`Tend`) has been archived while `Grove`/`cwt`/`Polypore` are terminal TUIs (several requiring `tmux`/`zellij`). Antfarm's Windows/macOS/Linux native Tauri 2 cockpit + ConPTY + conflict matrix + test-gated merge queue has a clear, uncontested differentiator.
+**Initial Spike:** November 27, 2026  
+**Competitive Re-Check & Verified Integration Engine Pivot:** December 6, 2026
 
 ---
 
-## B. Terminal Spike (`portable-pty` + Windows ConPTY + `xterm.js`)
+## A. Competitive Reality Check (Updated December 6, 2026)
 
-- **What was tested:** `SessionManager` (`src-tauri/src/session/mod.rs`) spawning interactive commands on Windows ConPTY (`portable-pty 0.9.0`), writing stdin, resizing (`PtySize`), flooding 2,000 lines through a 16 ms async batching channel, replaying a 256 KB ring buffer after reconnect, and killing a parent + child process tree via `taskkill /PID <pid> /T /F`.
-- **Key findings / surprises:**
-  1. On Windows ConPTY, `pair.slave` **must** be dropped immediately in the parent process after `spawn_command`; otherwise `reader.read()` blocks past child termination instead of receiving EOF.
-  2. **Windows 11 ConPTY DSR (`\x1b[6n`) Startup Handshake:** Windows 11 `conhost` / `OpenConsole` emits an ANSI Device Status Report query (`\x1b[6n`) on startup and blocks child console initialization until a cursor report (`\x1b[1;1R`) is written back to the PTY master. When tasks start in the background without an active `xterm.js` view mounted yet, nobody would answer `\x1b[6n`. `SessionManager` now intercepts `\x1b[6n`, replies `\x1b[1;1R` immediately, and strips `\x1b[6n` from the replay buffer so `xterm.js` never emits a duplicate cursor report on reload.
-  3. **ConPTY `ClosePseudoConsole` Flush Window:** Dropping `MasterPty` immediately upon `child.wait()` calls `ClosePseudoConsole`, which discards unread pipe frames still in flight from `conhost.exe`. Retaining `MasterPty` for a short drain window (180 ms) and snapshotting the ring buffer into `completed_replays` preserves 100% of fast-exiting command output.
+An updated December 2026 audit confirmed that **worktree terminal cockpits** and **Best-of-N model bake-offs** are now crowded categories:
 
----
-
-## C. Conflict Forecast Spike (`git merge-tree --write-tree -z`)
-
-- **What was tested:** `forecast_pair` (`src-tauri/src/git/conflict.rs`) against Git `2.50.1.windows.1` on temporary repositories with clean branches, conflicting edits to `shared.txt`, and invalid branch refs.
-- **Key finding:**
-  - Exit status `0` reliably identifies clean three-way merges.
-  - Exit status `1` emits `<tree-oid>\0` followed by NUL-separated `<mode> <oid> <stage>\t<path>\0` records terminated by an empty NUL record (`\0\0`) before human-readable informational messages.
-  - Invalid refs on Git `2.50.1.windows.1` exit with code `1` (`merge-tree: not something we can merge`) and empty `stdout`! Verifying that `stdout` begins with a valid 40+ hex character `<tree-oid>\0` distinguishes real conflicts from `MergeTreeOutcome::Error`, ensuring invalid refs are never mistaken for `Clean` or zero-file conflicts.
+| Category | Active Tools (Dec 2026) | Positioning Takeaway |
+| --- | --- | --- |
+| **Worktree Agent Cockpits** | **Conductor** (macOS parallel Claude Code + diffs/PRs), **Emdash** (open-source, ~22 CLIs, Best-of-N), **Termic** (optional macOS sandbox), **Claude Code `--worktree`**, **Grove**, **cwt**, **workz**, **Polypore**, **Superset**, **Vibe Kanban** | Hosting parallel agent terminals in worktrees is now **table stakes**, not a durable moat. |
+| **Best-of-N Model Runners** | **PatchLeague**, **Kaiju**, **thinktank**, **Swarm**, **AgentsRoom**, **VS Code compare-models** | Saturated; competing purely on "run N models and compare" is crowded. |
+| **Verified Integration Engine** | **Beehaven (`beehaven-core` + `beehaven-cli` + `beehaven mcp`)** | **The real gap:** catching *semantic* conflicts ("passes alone, fails together") via speculative `git commit-tree` merge testing, guarding against AI test-tampering (`#[ignore]`, `.skip`, weakened assertions), abstaining conflict resolution proposals, and test-gated sequential merging—usable from **any** agent cockpit or CI pipeline via CLI & MCP! |
 
 ---
 
-## D. Waiting-For-You Detection Spike (Local Authenticated Hook Socket)
+## B. Technical Spikes & Hardening Findings
 
-- **What was tested:** `start_hook_listener` (`src-tauri/src/agents/mod.rs`) binding `127.0.0.1:0` with a random 256-bit token, rejecting forged tokens, and receiving `Notification` (`-> WaitingForYou`) and `Stop` (`-> NeedsReview`) hook messages from both a simulated PTY agent (`tests/fixtures/fake-agent.mjs`) and Antfarm's built-in `--antfarm-hook` fast CLI helper wired into `.claude/settings.local.json` (excluded via `git rev-parse --git-path info/exclude` so linked worktrees where `.git` is a file work seamlessly).
-- **Fallback:** Output-silence timer (`silence_timeout_secs`, default 20 s) plus one-click manual status toggle for generic CLIs without hooks.
+1. **Windows 11 ConPTY (`portable-pty`):**
+   - Dropping `pair.slave` immediately after spawn ensures deterministic EOF.
+   - Intercepting Windows 11 ConPTY's startup ANSI DSR query (`\x1b[6n`) and replying `\x1b[1;1R` unlocks headless background agents before `xterm.js` mounts.
+   - Retaining `MasterPty` for 180 ms on exit prevents `ClosePseudoConsole` from discarding buffered stdout frames.
+2. **`git merge-tree --write-tree -z` + `git commit-tree` Speculative Testing:**
+   - Exit `0` returns a clean merged `<tree-oid>` that `git commit-tree <tree-oid> -p <A> -p <B>` turns directly into a real testable commit without modifying any branch ref.
+   - Exit `1` must verify a 40+ hex `<tree-oid>` prefix to distinguish real conflicts from invalid-ref failures.
+   - On our seeded synthetic semantic conflict benchmark (`crates/beehaven-core/tests/semantic_benchmark.rs`), `git merge-tree` reports **clean**, both branches **pass tests alone**, and Beehaven's speculative verifier catches `SemanticOutcome::SemanticConflict` with **0% false positives** on clean disjoint branches.
+3. **Security & Failure-Path Hardening (v0.2.0):**
+   - Per-task 256-bit OS CSPRNG tokens (`getrandom`), 4 KiB / 2 s capped hook listener, env-var token transport (no CLI/JSON plaintext tokens).
+   - Git subcommand allowlist + per-subcommand flag blocklist (`rebase --exec`/`-x`, `diff --output`/`--ext-diff`, `checkout -f`/`-m`, removed general `config`, enforced `validate_ref_name`).
+   - RAII `QueueRunningGuard`, pre-rebase `refs/beehaven/backup/...` refs, base-branch-moved retry loop, non-UTF-8 byte-stream test runner with full process-tree kill on timeout, and `PRAGMA user_version` SQLite migrations.

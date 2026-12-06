@@ -41,13 +41,13 @@ export function SettingsView() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="m-0 text-xl font-semibold">Settings & Diagnostics</h2>
-          <p className="m-0 mt-1 text-xs" style={{ color: "var(--af-muted)" }}>
+          <p className="m-0 mt-1 text-xs" style={{ color: "var(--bh-muted)" }}>
             Configure concurrency limits, accessibility preferences, themes, and redacted diagnostic exports. No telemetry is ever collected.
           </p>
         </div>
         <button
           type="button"
-          className="af-btn"
+          className="bh-btn"
           onClick={() => setOnboardingOpen(true)}
         >
           Open repository wizard…
@@ -56,9 +56,9 @@ export function SettingsView() {
 
       <div
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="flex flex-col gap-4 border p-4"
       >
@@ -69,7 +69,7 @@ export function SettingsView() {
               type="number"
               min={1}
               max={16}
-              className="af-input"
+              className="bh-input"
               value={draft.max_concurrent_agents}
               onChange={(e) =>
                 setDraft({
@@ -88,7 +88,7 @@ export function SettingsView() {
               type="number"
               min={0}
               max={600}
-              className="af-input"
+              className="bh-input"
               value={draft.silence_timeout_secs}
               onChange={(e) =>
                 setDraft({
@@ -102,7 +102,7 @@ export function SettingsView() {
           <label className="flex flex-col gap-1 text-xs">
             <span className="font-semibold">Color theme</span>
             <select
-              className="af-input"
+              className="bh-input"
               value={draft.theme}
               onChange={(e) => setDraft({ ...draft, theme: e.target.value })}
             >
@@ -115,7 +115,7 @@ export function SettingsView() {
           <label className="flex flex-col gap-1 text-xs">
             <span className="font-semibold">Default coding agent</span>
             <select
-              className="af-input"
+              className="bh-input"
               value={draft.default_agent}
               onChange={(e) =>
                 setDraft({ ...draft, default_agent: e.target.value })
@@ -146,14 +146,14 @@ export function SettingsView() {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
           <button
             type="button"
-            className="af-btn af-btn-primary"
+            className="bh-btn bh-btn-primary"
             onClick={() => void handleSave()}
           >
             Save settings
           </button>
           <button
             type="button"
-            className="af-btn"
+            className="bh-btn"
             onClick={() => void handleExportDiagnostics()}
           >
             Export diagnostics (prompts redacted)
@@ -164,24 +164,24 @@ export function SettingsView() {
       {/* Audit Event Log */}
       <div
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="border p-4"
       >
         <h3 className="m-0 text-sm font-semibold">Recent State Machine Audit Log</h3>
-        <div className="af-mono mt-2 max-h-56 overflow-y-auto text-xs">
+        <div className="bh-mono mt-2 max-h-56 overflow-y-auto text-xs">
           {events.length === 0 ? (
-            <div style={{ color: "var(--af-muted)" }}>No events recorded yet.</div>
+            <div style={{ color: "var(--bh-muted)" }}>No events recorded yet.</div>
           ) : (
             events.map((ev) => (
               <div
                 key={ev.id}
                 className="border-t py-1.5"
-                style={{ borderColor: "var(--af-border)" }}
+                style={{ borderColor: "var(--bh-border)" }}
               >
-                <span style={{ color: "var(--af-muted)" }}>
+                <span style={{ color: "var(--bh-muted)" }}>
                   [{ev.at.slice(11, 19)}]
                 </span>{" "}
                 <strong>{ev.kind}</strong> ({ev.task_id.slice(0, 8)}): {ev.detail_json}

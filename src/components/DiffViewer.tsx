@@ -56,7 +56,7 @@ export function DiffViewer({ task }: DiffViewerProps) {
 
   if (loading && !summary) {
     return (
-      <div className="p-4 text-sm" style={{ color: "var(--af-muted)" }}>
+      <div className="p-4 text-sm" style={{ color: "var(--bh-muted)" }}>
         Loading changes against base branch…
       </div>
     );
@@ -65,11 +65,11 @@ export function DiffViewer({ task }: DiffViewerProps) {
   if (!summary || summary.files.length === 0) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-3 p-6">
-        <p className="m-0 text-sm" style={{ color: "var(--af-muted)" }}>
+        <p className="m-0 text-sm" style={{ color: "var(--bh-muted)" }}>
           No file changes detected yet relative to{" "}
-          <code className="af-mono">{summary?.base_branch ?? "base"}</code>.
+          <code className="bh-mono">{summary?.base_branch ?? "base"}</code>.
         </p>
-        <button type="button" className="af-btn" onClick={() => void loadSummary()}>
+        <button type="button" className="bh-btn" onClick={() => void loadSummary()}>
           ↻ Refresh changes
         </button>
       </div>
@@ -82,19 +82,19 @@ export function DiffViewer({ task }: DiffViewerProps) {
         <div className="flex items-center gap-3">
           <span>
             <strong>{summary.files.length}</strong> changed file(s) vs{" "}
-            <code className="af-mono">{summary.base_branch}</code>
+            <code className="bh-mono">{summary.base_branch}</code>
           </span>
-          <span className="af-mono" style={{ color: "var(--af-success)" }}>
+          <span className="bh-mono" style={{ color: "var(--bh-success)" }}>
             +{summary.total_additions} added
           </span>
-          <span className="af-mono" style={{ color: "var(--af-danger)" }}>
+          <span className="bh-mono" style={{ color: "var(--bh-danger)" }}>
             -{summary.total_deletions} removed
           </span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className={`af-btn ${mode === "unified" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${mode === "unified" ? "bh-btn-primary" : ""}`}
             aria-pressed={mode === "unified"}
             onClick={() => setMode("unified")}
           >
@@ -102,13 +102,13 @@ export function DiffViewer({ task }: DiffViewerProps) {
           </button>
           <button
             type="button"
-            className={`af-btn ${mode === "split" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${mode === "split" ? "bh-btn-primary" : ""}`}
             aria-pressed={mode === "split"}
             onClick={() => setMode("split")}
           >
             Side-by-side
           </button>
-          <button type="button" className="af-btn" onClick={() => void loadSummary()}>
+          <button type="button" className="bh-btn" onClick={() => void loadSummary()}>
             ↻ Refresh
           </button>
         </div>
@@ -119,9 +119,9 @@ export function DiffViewer({ task }: DiffViewerProps) {
         <nav
           aria-label="Changed files"
           style={{
-            backgroundColor: "var(--af-surface)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="overflow-y-auto border p-2"
         >
@@ -136,19 +136,19 @@ export function DiffViewer({ task }: DiffViewerProps) {
                     onClick={() => setSelectedFile(f.path)}
                     style={{
                       backgroundColor: active
-                        ? "var(--af-surface-elevated)"
+                        ? "var(--bh-surface-elevated)"
                         : "transparent",
-                      borderColor: active ? "var(--af-accent)" : "transparent",
-                      borderRadius: "var(--af-radius-control)",
+                      borderColor: active ? "var(--bh-accent)" : "transparent",
+                      borderRadius: "var(--bh-radius-control)",
                     }}
                     className="flex w-full items-center justify-between gap-2 border px-2.5 py-1.5 text-left text-xs cursor-pointer"
                   >
-                    <span className="af-mono truncate" title={f.path}>
+                    <span className="bh-mono truncate" title={f.path}>
                       [{f.status}] {f.path}
                     </span>
-                    <span className="af-mono shrink-0 text-[11px]">
-                      <span style={{ color: "var(--af-success)" }}>+{f.additions}</span>{" "}
-                      <span style={{ color: "var(--af-danger)" }}>-{f.deletions}</span>
+                    <span className="bh-mono shrink-0 text-[11px]">
+                      <span style={{ color: "var(--bh-success)" }}>+{f.additions}</span>{" "}
+                      <span style={{ color: "var(--bh-danger)" }}>-{f.deletions}</span>
                     </span>
                   </button>
                 </li>
@@ -160,28 +160,28 @@ export function DiffViewer({ task }: DiffViewerProps) {
         {/* Diff Hunk Table */}
         <div
           style={{
-            backgroundColor: "var(--af-bg)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-bg)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="overflow-auto border"
         >
           {!fileDiff ? (
-            <div className="p-4 text-xs" style={{ color: "var(--af-muted)" }}>
+            <div className="p-4 text-xs" style={{ color: "var(--bh-muted)" }}>
               Select a file to inspect its diff.
             </div>
           ) : (
             <div>
               <div
                 style={{
-                  backgroundColor: "var(--af-surface-elevated)",
-                  borderBottomColor: "var(--af-border)",
+                  backgroundColor: "var(--bh-surface-elevated)",
+                  borderBottomColor: "var(--bh-border)",
                 }}
                 className="sticky top-0 flex items-center justify-between border-b px-3 py-2 text-xs"
               >
-                <span className="af-mono font-semibold">{fileDiff.path}</span>
+                <span className="bh-mono font-semibold">{fileDiff.path}</span>
                 {fileDiff.truncated && (
-                  <span style={{ color: "var(--af-attention)" }}>
+                  <span style={{ color: "var(--bh-attention)" }}>
                     ▲ Truncated to first 8,000 lines for responsiveness
                   </span>
                 )}
@@ -191,36 +191,36 @@ export function DiffViewer({ task }: DiffViewerProps) {
                 <div key={`${hunk.header}-${hIdx}`}>
                   <div
                     style={{
-                      backgroundColor: "var(--af-surface)",
-                      color: "var(--af-info)",
+                      backgroundColor: "var(--bh-surface)",
+                      color: "var(--bh-info)",
                     }}
-                    className="af-mono px-3 py-1 text-xs"
+                    className="bh-mono px-3 py-1 text-xs"
                   >
                     {hunk.header}
                   </div>
                   {mode === "unified" ? (
-                    <table className="af-mono w-full border-collapse text-xs">
+                    <table className="bh-mono w-full border-collapse text-xs">
                       <tbody>
                         {hunk.lines.map((ln, lIdx) => {
                           const prefix =
                             ln.kind === "add" ? "+" : ln.kind === "del" ? "-" : " ";
                           const fg =
                             ln.kind === "add"
-                              ? "var(--af-success)"
+                              ? "var(--bh-success)"
                               : ln.kind === "del"
-                              ? "var(--af-danger)"
-                              : "var(--af-text)";
+                              ? "var(--bh-danger)"
+                              : "var(--bh-text)";
                           return (
                             <tr key={lIdx}>
                               <td
                                 className="w-12 select-none px-2 py-0.5 text-right"
-                                style={{ color: "var(--af-muted)" }}
+                                style={{ color: "var(--bh-muted)" }}
                               >
                                 {ln.old_lineno ?? ""}
                               </td>
                               <td
                                 className="w-12 select-none px-2 py-0.5 text-right"
-                                style={{ color: "var(--af-muted)" }}
+                                style={{ color: "var(--bh-muted)" }}
                               >
                                 {ln.new_lineno ?? ""}
                               </td>
@@ -242,24 +242,24 @@ export function DiffViewer({ task }: DiffViewerProps) {
                       </tbody>
                     </table>
                   ) : (
-                    <table className="af-mono w-full table-fixed border-collapse text-xs">
+                    <table className="bh-mono w-full table-fixed border-collapse text-xs">
                       <tbody>
                         {hunk.lines.map((ln, lIdx) => (
                           <tr key={lIdx}>
                             <td
                               className="w-10 select-none px-2 py-0.5 text-right"
-                              style={{ color: "var(--af-muted)" }}
+                              style={{ color: "var(--bh-muted)" }}
                             >
                               {ln.old_lineno ?? ""}
                             </td>
                             <td
                               className="w-1/2 whitespace-pre-wrap break-all border-r px-2 py-0.5"
                               style={{
-                                borderColor: "var(--af-border)",
+                                borderColor: "var(--bh-border)",
                                 color:
                                   ln.kind === "del"
-                                    ? "var(--af-danger)"
-                                    : "var(--af-text)",
+                                    ? "var(--bh-danger)"
+                                    : "var(--bh-text)",
                               }}
                             >
                               {ln.kind !== "add"
@@ -268,7 +268,7 @@ export function DiffViewer({ task }: DiffViewerProps) {
                             </td>
                             <td
                               className="w-10 select-none px-2 py-0.5 text-right"
-                              style={{ color: "var(--af-muted)" }}
+                              style={{ color: "var(--bh-muted)" }}
                             >
                               {ln.new_lineno ?? ""}
                             </td>
@@ -277,8 +277,8 @@ export function DiffViewer({ task }: DiffViewerProps) {
                               style={{
                                 color:
                                   ln.kind === "add"
-                                    ? "var(--af-success)"
-                                    : "var(--af-text)",
+                                    ? "var(--bh-success)"
+                                    : "var(--bh-text)",
                               }}
                             >
                               {ln.kind !== "del"

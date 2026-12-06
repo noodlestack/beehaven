@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/beehaven-core",
+    "crates/beehaven-cli",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.90"
+license = "MIT"
+authors = ["noodlestack"]
+repository = "https://github.com/noodlestack/beehaven"

@@ -141,21 +141,21 @@ export function CommandPalette() {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="w-full max-w-lg overflow-hidden border shadow-2xl"
       >
         <div
           className="border-b p-3"
-          style={{ borderColor: "var(--af-border)" }}
+          style={{ borderColor: "var(--bh-border)" }}
         >
           <input
             autoFocus
             type="text"
             aria-label="Search commands and tasks"
-            className="af-input"
+            className="bh-input"
             placeholder="Type a command or task name… (↑/↓ to navigate, Enter to run)"
             value={query}
             onChange={(e) => {
@@ -183,7 +183,7 @@ export function CommandPalette() {
           className="m-0 max-h-72 list-none overflow-y-auto p-2"
         >
           {items.length === 0 ? (
-            <li className="p-3 text-xs" style={{ color: "var(--af-muted)" }}>
+            <li className="p-3 text-xs" style={{ color: "var(--bh-muted)" }}>
               No matching commands or tasks.
             </li>
           ) : (
@@ -197,18 +197,18 @@ export function CommandPalette() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     style={{
                       backgroundColor: active
-                        ? "var(--af-surface-elevated)"
+                        ? "var(--bh-surface-elevated)"
                         : "transparent",
-                      borderColor: active ? "var(--af-accent)" : "transparent",
-                      borderRadius: "var(--af-radius-control)",
+                      borderColor: active ? "var(--bh-accent)" : "transparent",
+                      borderRadius: "var(--bh-radius-control)",
                     }}
                     className="flex w-full items-center justify-between border px-3 py-2 text-left text-xs cursor-pointer"
                   >
                     <span>{it.label}</span>
                     {it.shortcut && (
                       <kbd
-                        className="af-mono text-[11px]"
-                        style={{ color: "var(--af-muted)" }}
+                        className="bh-mono text-[11px]"
+                        style={{ color: "var(--bh-muted)" }}
                       >
                         {it.shortcut}
                       </kbd>

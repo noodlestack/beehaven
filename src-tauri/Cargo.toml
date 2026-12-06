@@ -1,12 +1,12 @@
 [package]
 name = "beehaven"
-version = "0.1.0"
-description = "Calm visual hive for running parallel AI coding agents in git worktrees with conflict forecasting and a test-gated merge queue"
-authors = ["noodlestack"]
-license = "MIT"
-repository = "https://github.com/noodlestack/beehaven"
-edition = "2021"
-rust-version = "1.90"
+version.workspace = true
+description = "Beehaven desktop cockpit — thin Tauri 2 UI over beehaven-core verified integration engine"
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 
 [lib]
 name = "beehaven_lib"
@@ -16,20 +16,12 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-anyhow = "1"
-portable-pty = "0.9"
-rusqlite = { version = "0.43", features = ["bundled"] }
+beehaven-core = { version = "0.2.0", path = "../crates/beehaven-core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 tracing = "0.1"
 tracing-appender = "0.2"
-tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
-ts-rs = { version = "12", features = [] }
 uuid = { version = "1", features = ["v4"] }
-
-[dev-dependencies]
-tempfile = "3"

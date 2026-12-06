@@ -119,9 +119,9 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
             <h2 className="m-0 text-lg font-semibold">{task.title}</h2>
             <StatusBadge state={task.state} />
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--af-muted)" }}>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--bh-muted)" }}>
             <span>
-              branch: <code className="af-mono">{task.branch}</code>
+              branch: <code className="bh-mono">{task.branch}</code>
             </span>
             <span>·</span>
             <span>Prompt: {task.prompt}</span>
@@ -130,10 +130,10 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
             <div
               role="alert"
               style={{
-                borderColor: "var(--af-danger)",
-                color: "var(--af-danger)",
-                backgroundColor: "var(--af-surface-elevated)",
-                borderRadius: "var(--af-radius-control)",
+                borderColor: "var(--bh-danger)",
+                color: "var(--bh-danger)",
+                backgroundColor: "var(--bh-surface-elevated)",
+                borderRadius: "var(--bh-radius-control)",
               }}
               className="mt-2 border px-3 py-2 text-xs"
             >
@@ -141,7 +141,7 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
             </div>
           )}
           {task.backup_patch_path && (
-            <div className="af-mono mt-1 text-xs" style={{ color: "var(--af-muted)" }}>
+            <div className="bh-mono mt-1 text-xs" style={{ color: "var(--bh-muted)" }}>
               Backup patch saved: {task.backup_patch_path}
             </div>
           )}
@@ -150,14 +150,14 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
         {/* Manual State Toggle (Fallback for Generic CLI agents — Section 4.5) */}
         {task.state !== "Merged" && task.state !== "Discarded" && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <label htmlFor="manual-state-select" className="whitespace-nowrap" style={{ color: "var(--af-muted)" }}>
+            <label htmlFor="manual-state-select" className="whitespace-nowrap" style={{ color: "var(--bh-muted)" }}>
               Set status:
             </label>
             <select
               id="manual-state-select"
               value={task.state}
               onChange={(e) => void handleManualState(e.target.value as TaskState)}
-              className="af-input w-auto py-1"
+              className="bh-input w-auto py-1"
             >
               <option value="Queued">○ Queued</option>
               <option value="Running">◐ Running</option>
@@ -169,7 +169,7 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
             </select>
             <button
               type="button"
-              className="af-btn whitespace-nowrap"
+              className="bh-btn whitespace-nowrap"
               onClick={() => {
                 setCommitMessage(task.title);
                 setCommitOpen((v) => !v);
@@ -184,30 +184,30 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
       {commitOpen && (
         <div
           style={{
-            backgroundColor: "var(--af-surface)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="flex items-center gap-2 border p-2.5"
         >
           <input
             type="text"
             aria-label="Commit message"
-            className="af-input"
+            className="bh-input"
             value={commitMessage}
             onChange={(e) => setCommitMessage(e.target.value)}
             placeholder="Commit message for all worktree changes"
           />
           <button
             type="button"
-            className="af-btn af-btn-primary shrink-0"
+            className="bh-btn bh-btn-primary shrink-0"
             onClick={() => void handleCommitWorktree()}
           >
             Stage & Commit
           </button>
           <button
             type="button"
-            className="af-btn shrink-0"
+            className="bh-btn shrink-0"
             onClick={() => setCommitOpen(false)}
           >
             Cancel
@@ -219,7 +219,7 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
       <div
         role="tablist"
         aria-label="Task inspection tabs"
-        style={{ borderBottomColor: "var(--af-border)" }}
+        style={{ borderBottomColor: "var(--bh-border)" }}
         className="flex flex-wrap gap-1 border-b pb-2"
       >
         {tabs.map((t) => {
@@ -233,7 +233,7 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
               aria-selected={selected}
               aria-controls={`tabpanel-${t.id}`}
               onClick={() => setActiveTab(t.id)}
-              className={`af-btn ${selected ? "af-btn-primary" : ""}`}
+              className={`bh-btn ${selected ? "bh-btn-primary" : ""}`}
             >
               {t.label}
             </button>
@@ -264,14 +264,14 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="af-btn"
+                  className="bh-btn"
                   onClick={() => void refreshConflicts()}
                 >
                   ↻ Recompute
                 </button>
                 <button
                   type="button"
-                  className="af-btn af-btn-primary"
+                  className="bh-btn bh-btn-primary"
                   onClick={() => setActiveScreen("conflicts")}
                 >
                   Open full Conflict Matrix →
@@ -287,23 +287,23 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
                 <div
                   key={`${cell.task_a_id}-${cell.task_b_id}`}
                   style={{
-                    backgroundColor: "var(--af-surface)",
-                    borderColor: "var(--af-danger)",
-                    borderRadius: "var(--af-radius-panel)",
+                    backgroundColor: "var(--bh-surface)",
+                    borderColor: "var(--bh-danger)",
+                    borderRadius: "var(--bh-radius-panel)",
                   }}
                   className="border p-3 text-xs"
                 >
-                  <div className="font-semibold" style={{ color: "var(--af-danger)" }}>
+                  <div className="font-semibold" style={{ color: "var(--bh-danger)" }}>
                     ✗ {cell.files.length} conflicting file(s) with “{peer?.title ?? peerId}”
                   </div>
-                  <ul className="af-mono mt-1.5 mb-2 pl-5">
+                  <ul className="bh-mono mt-1.5 mb-2 pl-5">
                     {cell.files.map((f) => (
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
                   <button
                     type="button"
-                    className="af-btn"
+                    className="bh-btn"
                     onClick={() => {
                       setRevisePrompt(
                         `Coordinate edits on ${cell.files.join(", ")} to avoid conflicting with branch ${peer?.branch ?? peerId}.`
@@ -324,16 +324,16 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
       {reviseOpen && (
         <div
           style={{
-            backgroundColor: "var(--af-surface)",
-            borderColor: "var(--af-accent)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface)",
+            borderColor: "var(--bh-accent)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="flex items-center gap-2 border p-3"
         >
           <input
             type="text"
             aria-label="Revision instructions for agent"
-            className="af-input"
+            className="bh-input"
             placeholder="Describe what the agent should revise or resolve…"
             value={revisePrompt}
             onChange={(e) => setRevisePrompt(e.target.value)}
@@ -343,14 +343,14 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
           />
           <button
             type="button"
-            className="af-btn af-btn-primary shrink-0"
+            className="bh-btn bh-btn-primary shrink-0"
             onClick={() => void handleSendRevision()}
           >
             Send to agent
           </button>
           <button
             type="button"
-            className="af-btn shrink-0"
+            className="bh-btn shrink-0"
             onClick={() => setReviseOpen(false)}
           >
             Cancel
@@ -364,28 +364,28 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
           role="alertdialog"
           aria-label="Confirm task discard"
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderColor: "var(--af-danger)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderColor: "var(--bh-danger)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="flex flex-wrap items-center justify-between gap-3 border p-3 text-xs"
         >
           <span>
             Discard “{task.title}”? Its branch (
-            <code className="af-mono">{task.branch}</code>) and worktree files will be
+            <code className="bh-mono">{task.branch}</code>) and worktree files will be
             deleted. A backup patch is saved first.
           </span>
           <div className="flex gap-2">
             <button
               type="button"
-              className="af-btn af-btn-danger"
+              className="bh-btn bh-btn-danger"
               onClick={() => void handleConfirmDiscard()}
             >
               ⊘ Discard (save backup patch)
             </button>
             <button
               type="button"
-              className="af-btn"
+              className="bh-btn"
               onClick={() => setDiscardConfirmOpen(false)}
             >
               Cancel
@@ -397,13 +397,13 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
       {/* Primary Review Actions Footer (Section 3.2) */}
       {task.state !== "Merged" && task.state !== "Discarded" && (
         <div
-          style={{ borderTopColor: "var(--af-border)" }}
+          style={{ borderTopColor: "var(--bh-border)" }}
           className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
         >
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="af-btn af-btn-success"
+              className="bh-btn bh-btn-success"
               disabled={task.state === "Approved" || task.state === "Merging"}
               onClick={() => void handleApprove()}
             >
@@ -411,14 +411,14 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
             </button>
             <button
               type="button"
-              className="af-btn"
+              className="bh-btn"
               onClick={() => setReviseOpen((v) => !v)}
             >
               Ask agent to revise
             </button>
             <button
               type="button"
-              className="af-btn"
+              className="bh-btn"
               onClick={() =>
                 void api
                   .backupSaveManual(task.id)
@@ -431,7 +431,7 @@ export function TaskDetail({ task, testCommand }: TaskDetailProps) {
           </div>
           <button
             type="button"
-            className="af-btn af-btn-danger"
+            className="bh-btn bh-btn-danger"
             onClick={() => setDiscardConfirmOpen(true)}
           >
             ⊘ Discard

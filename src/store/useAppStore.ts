@@ -48,7 +48,13 @@ interface AppStoreState {
   setError: (err: unknown) => void;
 
   selectRepo: (repoId: string) => Promise<void>;
-  openRepo: (path: string, baseBranch?: string, testCommand?: string) => Promise<Repo | null>;
+  openRepo: (
+    path: string,
+    baseBranch?: string,
+    testCommand?: string,
+    setupCommand?: string | null,
+    testTimeoutSecs?: number | null
+  ) => Promise<Repo | null>;
   createDemoRepo: () => Promise<Repo | null>;
   refreshTasks: () => Promise<void>;
   refreshConflicts: () => Promise<void>;
@@ -181,9 +187,15 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
-  openRepo: async (path, baseBranch, testCommand) => {
+  openRepo: async (path, baseBranch, testCommand, setupCommand, testTimeoutSecs) => {
     try {
-      const repo = await api.repoOpen(path, baseBranch, testCommand);
+      const repo = await api.repoOpen(
+        path,
+        baseBranch,
+        testCommand,
+        setupCommand ?? undefined,
+        testTimeoutSecs ?? undefined
+      );
       const repos = await api.repoList();
       set({ repos });
       await get().selectRepo(repo.id);

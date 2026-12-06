@@ -24,22 +24,22 @@ export function applyThemeTokens(mode: ThemeMode): void {
   const root = document.documentElement;
   root.dataset.theme = mode;
 
-  root.style.setProperty("--af-font-ui", designTokens.typography.fontFamilyUi);
-  root.style.setProperty("--af-font-mono", designTokens.typography.fontFamilyMono);
-  root.style.setProperty("--af-radius-control", designTokens.radii.control);
-  root.style.setProperty("--af-radius-panel", designTokens.radii.panel);
+  root.style.setProperty("--bh-font-ui", designTokens.typography.fontFamilyUi);
+  root.style.setProperty("--bh-font-mono", designTokens.typography.fontFamilyMono);
+  root.style.setProperty("--bh-radius-control", designTokens.radii.control);
+  root.style.setProperty("--bh-radius-panel", designTokens.radii.panel);
 
-  root.style.setProperty("--af-bg", palette.background);
-  root.style.setProperty("--af-surface", palette.surface);
-  root.style.setProperty("--af-surface-elevated", palette.surfaceElevated);
-  root.style.setProperty("--af-text", palette.text);
-  root.style.setProperty("--af-muted", palette.mutedText);
-  root.style.setProperty("--af-border", palette.border);
-  root.style.setProperty("--af-accent", palette.accent);
-  root.style.setProperty("--af-info", palette.info);
-  root.style.setProperty("--af-attention", palette.attention);
-  root.style.setProperty("--af-success", palette.success);
-  root.style.setProperty("--af-danger", palette.danger);
+  root.style.setProperty("--bh-bg", palette.background);
+  root.style.setProperty("--bh-surface", palette.surface);
+  root.style.setProperty("--bh-surface-elevated", palette.surfaceElevated);
+  root.style.setProperty("--bh-text", palette.text);
+  root.style.setProperty("--bh-muted", palette.mutedText);
+  root.style.setProperty("--bh-border", palette.border);
+  root.style.setProperty("--bh-accent", palette.accent);
+  root.style.setProperty("--bh-info", palette.info);
+  root.style.setProperty("--bh-attention", palette.attention);
+  root.style.setProperty("--bh-success", palette.success);
+  root.style.setProperty("--bh-danger", palette.danger);
 }
 
 export interface StatusMeta {

@@ -1,0 +1,27 @@
+[package]
+name = "beehaven-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Verified integration engine for AI-written code: speculative semantic merge testing, test-tampering guard, abstaining conflict resolver, and test-gated merge queue"
+
+[dependencies]
+anyhow = "1"
+getrandom = "0.3"
+portable-pty = "0.9"
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+ts-rs = { version = "12", features = [] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

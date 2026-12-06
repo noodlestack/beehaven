@@ -1,20 +1,24 @@
-# Beehaven v0.1.0 — Release Notes
+# Beehaven v0.2.0 — Verified Integration Engine Release Notes
 
-**Release Date:** November 27, 2026  
+**Release Date:** December 6, 2026  
 **Repository:** `https://github.com/noodlestack/beehaven`  
-**Tag:** `v0.1.0`
+**Tag:** `v0.2.0`
 
-## What's Inside Beehaven v0.1.0
+## Major Pivot: Verified Integration Engine (`beehaven-core` + CLI + MCP Server)
 
-- **Isolated Honeycomb Worktrees:** Automatically spins up `<repo-parent>/<repo-name>.worktrees/<id>-<slug>` on branch `beehaven/<id>-<slug>` so parallel coding agents never overwrite each other. Writes full `.patch` backups (tracked + untracked files) before any discard.
-- **1-Click Interactive Practice Sandbox:** First-time users can click **Create Practice Sandbox** on the welcome screen or setup wizard to spin up a real local Git repo with 4 worktrees, diffs, passing tests, and a live merge conflict ready to explore immediately.
-- **Persistent Embedded Terminals (`portable-pty` + `xterm.js`):** Rust-owned ConPTY/PTY sessions with 16 ms output batching, 256 KB rolling replay across UI reloads, Windows 11 `\x1b[6n` DSR startup handshaking, WebGL rendering, Screen-Reader Mode, and full process-tree termination.
-- **Priority Board & Waiting-For-You Detection:** Nine-state SQLite WAL store with crash reconciliation, concurrency slot limiter (default 4), **Claude Code** local hook adapter (`Notification` & `Stop` events over an authenticated local socket), and **Generic CLI** adapter with silence detection + manual status controls.
-- **Single-Screen Review (Diff + Tests):** Lazy per-file Unified & Side-by-Side diff viewer against `merge-base`, plus streaming test execution per commit SHA.
-- **Honeycomb Conflict Forecast (`git merge-tree --write-tree -z`):** Simulates pairwise 3-way merges across all active task branches without touching working files, caches by commit SHA pair, lists exact colliding files, dispatches one-click resolution prompts to agents, and suggests the cleanest merge order.
-- **Test-Gated Merge Queue:** Sequentially rebases approved branches onto `main`, runs your test command in an isolated temporary verification worktree, and fast-forwards (`git merge --ff-only`) only when green—halting safely with `git rebase --abort` if anything fails.
+Beehaven `v0.2.0` extracts the entire Rust core into a standalone workspace crate (`crates/beehaven-core`), ships a standalone **`beehaven-cli` + stdio MCP server** (`crates/beehaven-cli`), and keeps the Tauri 2 desktop cockpit as a thin layer on top:
 
-## Installers
+- **Speculative Semantic Merge Testing (`beehaven-cli verify` / `beehaven_verify` MCP / Desktop UI):** Builds real speculative merge commits with `git merge-tree --write-tree -z` + `git commit-tree`, tests base + branches + combined pairs in clean scratch worktrees (cached by commit SHA in SQLite), subtracts pre-existing base failures, catches **"Passes Alone, Fails Together"** semantic conflicts, preflights the entire merge order, and outputs JSON or PR-comment Markdown.
+- **Test-Tampering & Scope Guard (`beehaven-cli guard` / `beehaven_guard` MCP):** Flags deleted test files, added `#[ignore]` / `.skip()` / `xit()` / `@pytest.mark.skip`, tautological assertions (`assert!(true)`), reduced assertion counts, and out-of-scope edits.
+- **Abstaining Conflict Resolver (`beehaven-cli resolve` / `beehaven_resolve` MCP):** Materializes conflicts in a scratch worktree with rich context, invokes the user's own headless agent CLI, and **abstains cleanly** unless zero conflict markers remain, diff size stays bounded, Tamper Guard is clean, and tests pass.
+- **Conflict-Aware Task Planner (`beehaven-cli plan` / `beehaven_plan` MCP):** Groups planned tasks with predicted file footprints into conflict-free parallel execution waves.
+- **Seeded Synthetic Semantic Conflict Benchmark:** Automated integration test (`crates/beehaven-core/tests/semantic_benchmark.rs`) validating semantic conflict detection, 0% false positives on clean pairs, and resolver abstention vs proposal.
 
-- **Windows Setup (NSIS):** `Beehaven_0.1.0_x64-setup.exe`
-- **Windows MSI:** `Beehaven_0.1.0_x64_en-US.msi`
+## Correctness, Security & Product Hardening (Full Audit Fix Sweep)
+
+- **Queue Stuck-State Fix (RAII Guard):** `QueueRunningGuard` guarantees `running = false` and task rollback on every error or early return.
+- **Pre-Rebase Backup Refs:** Writes `refs/beehaven/backup/<task>/<timestamp>` via `git update-ref` before every rebase.
+- **Moved Base Branch Auto-Retry:** Automatically re-rebases and re-tests up to 2 times if `main` advances during tests, with accurate diagnostics.
+- **Non-UTF-8 & Process-Tree Test Runner:** Raw byte-stream reader (immune to invalid UTF-8 stalls), 4 MiB disk log cap, 16 KiB RAM preview, and full grandchild process-tree termination on configurable per-repo timeouts.
+- **Hardened Git Safety & Hook Listener:** Blocks `rebase --exec`/`-x`, `diff --output`/`--ext-diff`, `checkout -f`/`-m`, removes general `config`, enforces `validate_ref_name`, issues per-task 256-bit OS CSPRNG tokens via env var (not CLI args), caps hook reads at 4 KiB / 2 s, and scrubs sensitive host env vars.
+- **Worktree Setup, Multi-Agent Adapters & Migrations:** `.worktreeinclude` file copying, per-repo `setup_command` + shared `CARGO_TARGET_DIR` + `BEEHAVEN_PORT_OFFSET`, opt-in non-force `branch_safe_push`, Codex/Gemini/OpenCode + `agents.json` config adapters, `PRAGMA user_version` SQLite migrations, mutex poison recovery, modular `src-tauri/src/commands/`, and automated cross-platform CI + release workflows.

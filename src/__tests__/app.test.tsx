@@ -62,11 +62,20 @@ describe("Beehaven UI & Accessibility Contracts", () => {
       expect(screen.getAllByText(/✔ Passed/i).length).toBeGreaterThan(0);
     });
 
-    // Navigate to Conflict Matrix screen
+    // Navigate to Conflict Matrix screen & run Speculative Semantic Verification
     fireEvent.click(screen.getAllByRole("button", { name: /^Conflicts/i })[0]!);
     await waitFor(() => {
       expect(screen.getByText(/Pairwise Conflict Forecast/i)).toBeInTheDocument();
       expect(screen.getByText(/Suggested Merge Order/i)).toBeInTheDocument();
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /Speculative Semantic Verify/i })
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Verified Integration Report/i)
+      ).toBeInTheDocument();
+      expect(screen.getAllByText(/tamper-clean/i).length).toBeGreaterThan(0);
     });
 
     // Navigate to Merge Queue screen

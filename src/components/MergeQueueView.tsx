@@ -123,17 +123,17 @@ export function MergeQueueView() {
   const statusMark = (st: string) => {
     switch (st) {
       case "Merged":
-        return { mark: "✔", color: "var(--af-success)" };
+        return { mark: "✔", color: "var(--bh-success)" };
       case "Rebasing":
       case "Testing":
       case "Merging":
-        return { mark: "⟳", color: "var(--af-info)" };
+        return { mark: "⟳", color: "var(--bh-info)" };
       case "Failed":
-        return { mark: "✗", color: "var(--af-danger)" };
+        return { mark: "✗", color: "var(--bh-danger)" };
       case "Stopped":
-        return { mark: "⊘", color: "var(--af-muted)" };
+        return { mark: "⊘", color: "var(--bh-muted)" };
       default:
-        return { mark: "○", color: "var(--af-muted)" };
+        return { mark: "○", color: "var(--bh-muted)" };
     }
   };
 
@@ -142,17 +142,17 @@ export function MergeQueueView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="m-0 text-xl font-semibold">Test-Gated Merge Queue</h2>
-          <p className="m-0 mt-1 text-xs" style={{ color: "var(--af-muted)" }}>
+          <p className="m-0 mt-1 text-xs" style={{ color: "var(--bh-muted)" }}>
             Rebases each approved branch onto{" "}
-            <code className="af-mono">{activeRepo?.base_branch ?? "main"}</code>, runs{" "}
-            <code className="af-mono">{activeRepo?.test_command ?? "tests"}</code> in an
+            <code className="bh-mono">{activeRepo?.base_branch ?? "main"}</code>, runs{" "}
+            <code className="bh-mono">{activeRepo?.test_command ?? "tests"}</code> in an
             isolated verification worktree, and fast-forwards only when green.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="af-btn af-btn-success"
+            className="bh-btn bh-btn-success"
             disabled={queue.running || validSelectedIds.length === 0}
             onClick={() => void handleStartQueue()}
           >
@@ -160,7 +160,7 @@ export function MergeQueueView() {
           </button>
           <button
             type="button"
-            className="af-btn"
+            className="bh-btn"
             disabled={!queue.running}
             onClick={() => void handlePauseToggle()}
           >
@@ -168,7 +168,7 @@ export function MergeQueueView() {
           </button>
           <button
             type="button"
-            className="af-btn af-btn-danger"
+            className="bh-btn bh-btn-danger"
             disabled={!queue.running}
             onClick={() => void handleStopAfterCurrent()}
           >
@@ -182,14 +182,14 @@ export function MergeQueueView() {
         <div
           role="alert"
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderColor: "var(--af-danger)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderColor: "var(--bh-danger)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="flex flex-wrap items-center justify-between gap-3 border p-4 text-xs"
         >
           <div>
-            <div className="text-sm font-semibold" style={{ color: "var(--af-danger)" }}>
+            <div className="text-sm font-semibold" style={{ color: "var(--bh-danger)" }}>
               ✗ Queue stopped safely — base branch was left intact
             </div>
             <p className="m-0 mt-1">{queue.halted_reason}</p>
@@ -197,7 +197,7 @@ export function MergeQueueView() {
           {queue.halted_task_id && (
             <button
               type="button"
-              className="af-btn af-btn-primary"
+              className="bh-btn bh-btn-primary"
               onClick={() => void handleResolveHalted()}
             >
               Ask agent to resolve →
@@ -209,9 +209,9 @@ export function MergeQueueView() {
       {/* Approved Tasks Selection & Ordering */}
       <section
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="border p-4"
       >
@@ -219,7 +219,7 @@ export function MergeQueueView() {
           Approved Tasks Ready to Queue ({approvedTasks.length})
         </h3>
         {approvedTasks.length === 0 ? (
-          <p className="m-0 mt-2 text-xs" style={{ color: "var(--af-muted)" }}>
+          <p className="m-0 mt-2 text-xs" style={{ color: "var(--bh-muted)" }}>
             No tasks are currently marked ✓ Approved. Review a task on the Board and press Approve.
           </p>
         ) : (
@@ -231,9 +231,9 @@ export function MergeQueueView() {
                 <li
                   key={t.id}
                   style={{
-                    backgroundColor: "var(--af-surface-elevated)",
-                    borderColor: "var(--af-border)",
-                    borderRadius: "var(--af-radius-control)",
+                    backgroundColor: "var(--bh-surface-elevated)",
+                    borderColor: "var(--bh-border)",
+                    borderRadius: "var(--bh-radius-control)",
                   }}
                   className="flex items-center justify-between gap-3 border px-3 py-2 text-xs"
                 >
@@ -247,14 +247,14 @@ export function MergeQueueView() {
                       {orderPos >= 0 ? `#${orderPos + 1} ` : ""}
                       {t.title}
                     </span>
-                    <code className="af-mono" style={{ color: "var(--af-muted)" }}>
+                    <code className="bh-mono" style={{ color: "var(--bh-muted)" }}>
                       ({t.branch})
                     </code>
                   </label>
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      className="af-btn px-2 py-0.5"
+                      className="bh-btn px-2 py-0.5"
                       aria-label={`Move ${t.title} earlier`}
                       disabled={!checked || orderPos <= 0}
                       onClick={() => moveItem(t.id, -1)}
@@ -263,7 +263,7 @@ export function MergeQueueView() {
                     </button>
                     <button
                       type="button"
-                      className="af-btn px-2 py-0.5"
+                      className="bh-btn px-2 py-0.5"
                       aria-label={`Move ${t.title} later`}
                       disabled={!checked || orderPos === selectedIds.length - 1}
                       onClick={() => moveItem(t.id, 1)}
@@ -282,9 +282,9 @@ export function MergeQueueView() {
       {queue.items.length > 0 && (
         <section
           style={{
-            backgroundColor: "var(--af-surface)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-surface)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
           className="border p-4"
         >
@@ -298,15 +298,15 @@ export function MergeQueueView() {
                 <li
                   key={item.task_id}
                   style={{
-                    backgroundColor: "var(--af-surface-elevated)",
-                    borderColor: "var(--af-border)",
-                    borderRadius: "var(--af-radius-control)",
+                    backgroundColor: "var(--bh-surface-elevated)",
+                    borderColor: "var(--bh-border)",
+                    borderRadius: "var(--bh-radius-control)",
                   }}
                   className="flex flex-wrap items-center justify-between gap-2 border px-3 py-2 text-xs"
                 >
                   <span className="font-semibold">
                     {i + 1}. {item.title}{" "}
-                    <code className="af-mono" style={{ color: "var(--af-muted)" }}>
+                    <code className="bh-mono" style={{ color: "var(--bh-muted)" }}>
                       ({item.branch})
                     </code>
                   </span>
@@ -323,9 +323,9 @@ export function MergeQueueView() {
       {/* Repository Worktrees Inspector (Scope S1 visibility) */}
       <section
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="border p-4"
       >
@@ -335,7 +335,7 @@ export function MergeQueueView() {
           </h3>
           <button
             type="button"
-            className="af-btn py-1 text-xs"
+            className="bh-btn py-1 text-xs"
             onClick={() => void refreshWorktrees()}
           >
             ↻ Refresh worktrees
@@ -346,10 +346,10 @@ export function MergeQueueView() {
             <div
               key={wt.path}
               className="flex flex-wrap items-center justify-between gap-2 border-t pt-1.5"
-              style={{ borderColor: "var(--af-border)" }}
+              style={{ borderColor: "var(--bh-border)" }}
             >
-              <span className="af-mono">{wt.path}</span>
-              <span style={{ color: "var(--af-muted)" }}>
+              <span className="bh-mono">{wt.path}</span>
+              <span style={{ color: "var(--bh-muted)" }}>
                 {wt.branch ?? "detached"} · {wt.head_sha.slice(0, 8)} ·{" "}
                 {wt.has_uncommitted_changes ? "▲ uncommitted edits" : "✓ clean"}
               </span>

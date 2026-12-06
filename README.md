@@ -5,108 +5,121 @@
 <h1 align="center">Beehaven</h1>
 
 <p align="center">
-  <strong>Unleash five AI coding agents at once. Come back to five tested, conflict-checked branches ready to merge.</strong>
+  <strong>The Verification Layer for Parallel AI-Written Code.</strong><br/>
+  <em>Catches changes that pass alone but fail together — via CLI, MCP server, and a native desktop cockpit.</em>
 </p>
 
 <p align="center">
-  <a href="https://github.com/noodlestack/beehaven/releases/latest"><img src="https://img.shields.io/badge/Download-Windows_Installer_(v0.1.0)-FBBF24?style=for-the-badge&logo=windows&logoColor=black" alt="Download Windows Installer" /></a>
+  <a href="https://github.com/noodlestack/beehaven/releases/latest"><img src="https://img.shields.io/badge/Download-v0.2.0_CLI_%2B_Windows_Installer-FBBF24?style=for-the-badge&logo=windows&logoColor=black" alt="Download Beehaven v0.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4ADE80?style=for-the-badge" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Built_with-Rust_%2B_Tauri_2-38BDF8?style=for-the-badge&logo=rust" alt="Rust + Tauri 2" />
+  <img src="https://img.shields.io/badge/Rust_Core-CLI_%2B_MCP_%2B_Tauri_2-38BDF8?style=for-the-badge&logo=rust" alt="Rust + MCP + Tauri 2" />
 </p>
 
 ---
 
 ![Beehaven Cockpit Screenshot](docs/assets/beehaven-cockpit.png)
 
-## Why Beehaven?
+## The Problem Nobody Talks About: “Passes Alone, Fails Together”
 
-Running **one** AI coding agent (`Claude Code`, custom CLI scripts, or terminal shells) is slow—you spend half your day watching a cursor type.
+Running multiple AI coding agents in parallel worktrees is easy now—**Conductor**, **Emdash**, **Claude Code `--worktree`**, and others all let you spin up parallel sessions.
 
-Running **five** coding agents at the same time in one folder is pure chaos:
-- They overwrite each other's files while working.
-- One agent pauses to ask a `y/n` question in a buried tab and silently stalls for 30 minutes.
-- Even when two agents both pass tests on their own, merging them together breaks `main`.
+**The hard part starts when five agents finish at once:**
+1. **Silent Semantic Collisions:** Agent A refactors a function signature and updates its tests (✔ passes alone). Agent B adds a new caller using the old signature in a different file (✔ passes alone). `git merge` succeeds with **zero textual conflicts** — and **`main` breaks immediately**.
+2. **Sneaky Test Tampering:** An agent under pressure adds `#[ignore]`, `.skip()`, or `assert!(true)` so its tests turn green.
+3. **Blind Merge Chaos:** Rebasing five branches by hand and re-running tests after every merge eats the entire time savings of running agents in parallel.
 
-**Beehaven turns parallel coding agents into a calm, orderly hive.** It is a fast, native desktop app (~4 MB installer, zero cloud accounts, zero telemetry) that gives every agent its own isolated copy of your repo, forecasts branch collisions *before* you merge, and lands your approved work through an automatic test-gated merge queue.
+**Beehaven solves the integration problem.** Use it as a **standalone CLI**, plug it into **Claude Code / Cursor / Antigravity / Codex as an MCP server**, or run the **native Tauri 2 desktop cockpit** on top.
 
 ---
 
-## How Beehaven Works (In Plain English)
+## Five Core Capabilities (In Plain English)
 
-| Step | What Happens | Why You'll Love It |
+| Capability | What Beehaven Does | Why It Matters |
 | :--- | :--- | :--- |
-| **1. Each Bee Gets Its Own Cell** | Add a task, and Beehaven creates a private side-by-side working copy of your repo (`<repo>.worktrees/`) on its own `beehaven/` Git branch. | Run 4+ agents in parallel on the same codebase—zero stepped-on files, zero `index.lock` errors. |
-| **2. Calm Until Needed (`▲ Waiting for you`)** | Beehaven connects to **Claude Code hooks** (and monitors terminal silence for any other CLI). | No noisy blinking tabs. Only agents waiting on an answer jump straight to the top of your board. |
-| **3. One-Screen Review** | Click any task to see its **live Terminal**, **Unified or Side-by-Side Diff**, and **Test Runner** in one place. | Review what changed and run your test command in one click without juggling five terminal windows. |
-| **4. Honeycomb Conflict Forecast** | Behind the scenes, Beehaven simulates real 3-way merges (`git merge-tree`) across *every pair* of active task branches. | Spot exact colliding files (`✗ 2 files`) *before* anything merges, see the cleanest suggested merge order, or click **Ask agent to resolve**. |
-| **5. The Queen's Gate (Merge Queue)** | Select your `✓ Approved` tasks and press **Merge**. Beehaven rebases Task 1 onto `main`, runs your test suite in a clean folder, fast-forwards `main` if green, then rebases Task 2 on top and re-tests. | If a test fails or a conflict hits on Task 2, the queue stops cleanly, leaves `main` safe at Task 1, and keeps all logs intact. |
+| **1. Speculative Semantic Merge Testing (`verify`)** | Uses `git merge-tree --write-tree -z` + `git commit-tree` to build real speculative merge commits in clean scratch worktrees, runs tests at base, each branch, and each combined pair (cached by commit SHA), and preflights the full merge order. | Catches **“Passes Alone, Fails Together”** bugs *before* anything touches `main`, while subtracting pre-existing base failures. |
+| **2. Test-Tampering & Scope Guard (`guard`)** | Audits every branch diff for deleted test files, added `#[ignore]` / `.skip()` / `xit()` / `@pytest.mark.skip`, tautological assertions (`assert!(true)`), dropped assertion counts, and out-of-scope file edits. | Stops AI agents from gaming your test suite to fake a green build. |
+| **3. Abstaining Conflict Resolver (`resolve`)** | Materializes conflicts in an isolated scratch worktree with base + both diffs as context, invokes your own headless agent CLI, and **abstains cleanly** unless zero conflict markers remain, diff size is bounded, Tamper Guard is clean, and all tests pass. | Never forces a broken resolution — every accepted output is a verified, reviewable `.patch` proposal. |
+| **4. Conflict-Aware Task Planner (`plan`)** | Analyzes predicted file footprints across upcoming tasks and schedules colliding tasks into conflict-free parallel waves before agents start writing code. | Prevents avoidable merge collisions before burning tokens. |
+| **5. Test-Gated Merge Queue & Cockpit** | Rebases approved branches one by one (saving `refs/beehaven/backup/...` first), auto-retries if `main` advances mid-test, runs tests in a clean worktree with `.worktreeinclude` + shared `CARGO_TARGET_DIR`, and fast-forwards only when green. | Works standalone in the native desktop app (~4 MB installer) or alongside any existing agent workflow. |
 
 ---
 
-## Install & Try It in 60 Seconds
+## Quickstart: CLI, MCP Server, or Desktop App
 
-### Option A — Download the Ready-to-Run Installer (Recommended)
+### 1. Plug Beehaven into Any Agent via MCP (`beehaven-cli mcp`)
 
-1. Go to **[Beehaven Releases](https://github.com/noodlestack/beehaven/releases/latest)** and download either:
-   - **`Beehaven_0.1.0_x64-setup.exe`** (Windows Setup Wizard — `3.5 MB`)
-   - **`Beehaven_0.1.0_x64_en-US.msi`** (Windows MSI Package — `5.0 MB`)
-2. Make sure **Git 2.38+** is installed (`git --version`). *(If Windows SmartScreen warns about a new unsigned open-source app, click **More info → Run anyway**.)*
-3. Open **Beehaven** and pick how you want to start:
-   - **Want to test-drive it safely first?** Click **`✓ Create Practice Sandbox`**! In one click, Beehaven generates a real sample Git repository with 4 branches, diffs, passing tests, and a live conflict matrix you can merge right away.
-   - **Ready for your own project?** Click **`Open repo…`**, select any local Git repository, confirm your test command (auto-detected from `Cargo.toml`, `package.json`, `pyproject.toml`, or `go.mod`), and click **`+ Add task`**.
+Add Beehaven to **Claude Code**, **Cursor**, **Antigravity**, or **Codex** so your agents can verify branches, guard against test tampering, and plan conflict-free waves directly:
 
-### Keyboard Shortcuts
+```json
+{
+  "mcpServers": {
+    "beehaven": {
+      "command": "beehaven-cli",
+      "args": ["mcp"]
+    }
+  }
+}
+```
 
-- `Ctrl+K` / `Cmd+K` — Open Command Palette (jump to any task, screen, or action)
-- `Alt+N` — Add a new parallel task
-- `Alt+1` / `Alt+2` / `Alt+3` / `Alt+4` — Switch between **Board**, **Conflicts**, **Merge Queue**, and **Settings**
+Exposes 5 MCP tools: `beehaven_forecast`, `beehaven_verify`, `beehaven_guard`, `beehaven_resolve`, and `beehaven_plan`.
+
+### 2. Run From Your Terminal or CI (`beehaven-cli`)
+
+```bash
+# Forecast pairwise textual conflicts across active branches (JSON)
+beehaven-cli forecast . feat/auth feat/checkout feat/docs
+
+# Run Speculative Semantic Merge Testing + Tamper Guard + Full-Queue Preflight (PR-ready Markdown!)
+beehaven-cli verify . feat/auth feat/checkout feat/docs \
+  --base main \
+  --test-cmd "pnpm test" \
+  --setup-cmd "pnpm install --frozen-lockfile" \
+  --format markdown
+
+# Check a branch for skipped/weakened/deleted tests
+beehaven-cli guard . feat/auth --base main --allow src/auth/
+
+# Attempt a verified, abstaining conflict resolution proposal using your own CLI
+beehaven-cli resolve . feat/auth feat/checkout --test-cmd "pnpm test" --agent-cmd "claude -p 'Resolve conflicts using .beehaven-conflict-context.md'"
+```
+
+### 3. Install the Native Desktop Cockpit (Windows x64)
+
+1. Download **`Beehaven_0.2.0_x64-setup.exe`** (or `.msi` / `beehaven-cli.exe`) from **[Beehaven Releases](https://github.com/noodlestack/beehaven/releases/latest)**.
+2. Make sure **Git 2.38+** is installed (`git --version`).
+3. Open **Beehaven** and click **`✓ Create Practice Sandbox`** to spin up a real 4-branch local Git repo in 1 click, or **`Open repo…`** to connect your own project.
 
 ---
 
-## Built-In Safety Guarantees
+## Hardened Security & Reliability Guarantees
 
-Your code is sacred. Beehaven enforces strict guardrails inside its Rust core:
-
-- **No destructive Git commands:** Beehaven blocks `git clean`, `git reset --hard`, and `git push --force` at the command-runner level.
-- **Automatic `.patch` backups:** Refuses to delete a dirty worktree without confirmation, and always saves a complete `.patch` backup (including brand-new untracked files) before discarding a task.
-- **Crash-proof sessions:** All state lives in a local SQLite WAL database. If the window reloads, running terminals reconnect and replay their history; if your machine restarts mid-run, Beehaven reconciles every worktree cleanly on startup.
-- **Accessible by design:** WCAG 2.1 AA verified Dark & Light themes, shape + text status badges (never color alone), full keyboard navigation, `prefers-reduced-motion` support, and `xterm.js` Screen-Reader Mode.
-- **100% Private:** Local-only. No accounts, no cloud servers, no telemetry.
+- **Strict Git Subcommand & Flag Guard:** Blocks `git clean`, `git reset --hard`, `git push --force`, `git config`, `git rebase --exec`/`-x`, `git diff --output`/`--ext-diff`, `git checkout -f`/`-m`, and leading-dash ref injection (`validate_ref_name`).
+- **Pre-Rebase Backup Refs + `.patch` Snapshots:** Saves `refs/beehaven/backup/<task>/<timestamp>` before every rebase and full tracked+untracked `.patch` backups before any discard.
+- **Per-Task 256-Bit CSPRNG Hook Tokens:** Each agent gets its own OS-random token passed via environment variable (never plaintext CLI args), behind a 4 KiB / 2 s capped local listener.
+- **Scrubbed Test Environments & Full Process-Tree Kill:** Sensitive host secrets are scrubbed before test runs, non-UTF-8 byte streams never stall the runner, and timeouts kill the entire grandchild process tree.
+- **Zero Accounts, Zero Telemetry:** 100% local. All LLM calls use your own local agent CLI or API key.
 
 ---
 
-## Build From Source (Windows, macOS, Linux)
-
-**Prerequisites:** Git `>= 2.38`, Rust `>= 1.90`, Node.js `>= 20`, `pnpm`, and [Tauri v2 OS prerequisites](https://v2.tauri.app/start/prerequisites/).
+## Build & Test From Source
 
 ```bash
 git clone https://github.com/noodlestack/beehaven.git
 cd beehaven
 
-# Install UI dependencies
 pnpm install
+pnpm contrast && pnpm lint && pnpm typecheck && pnpm test
 
-# Run in development mode
-pnpm tauri dev
+# Run all 40+ workspace unit, integration, security, and seeded semantic-conflict benchmark tests
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 
-# Run all quality, contrast, and integration test suites
-pnpm contrast
-pnpm lint && pnpm typecheck && pnpm test
-cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
+# Build standalone CLI + MCP server
+cargo build --release -p beehaven-cli
 
-# Build native OS installers (.exe / .msi / .dmg / .deb / .AppImage)
+# Build native desktop installers
 pnpm tauri build
 ```
-
----
-
-## Project Docs
-
-- [Architecture & Dependency Scorecards (`DECISIONS.md`)](DECISIONS.md)
-- [Technical & Competitive Spike Report (`SPIKE-REPORT.md`)](SPIKE-REPORT.md)
-- [WCAG 2.1 AA Contrast Report (`docs/STYLE-GUIDE.md`)](docs/STYLE-GUIDE.md)
-- [Accessibility Audit (`docs/ACCESSIBILITY-REPORT.md`)](docs/ACCESSIBILITY-REPORT.md)
-- [Release Notes (`RELEASE-NOTES.md`)](RELEASE-NOTES.md)
 
 ## License
 

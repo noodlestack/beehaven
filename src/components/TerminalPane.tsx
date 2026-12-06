@@ -142,13 +142,13 @@ export function TerminalPane({ task }: TerminalPaneProps) {
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="af-mono truncate" style={{ color: "var(--af-muted)" }}>
+        <div className="bh-mono truncate" style={{ color: "var(--bh-muted)" }}>
           cwd: {task.worktree_path} · agent: {task.agent}
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="af-btn"
+            className="bh-btn"
             onClick={handleRestart}
             title="Start or restart the agent terminal in this worktree"
           >
@@ -156,7 +156,7 @@ export function TerminalPane({ task }: TerminalPaneProps) {
           </button>
           <button
             type="button"
-            className="af-btn af-btn-danger"
+            className="bh-btn bh-btn-danger"
             onClick={handleStop}
             disabled={task.state !== "Running" && task.state !== "WaitingForYou"}
             title="Terminate the terminal session and its entire process tree"
@@ -170,9 +170,9 @@ export function TerminalPane({ task }: TerminalPaneProps) {
         ref={containerRef}
         aria-label={`Embedded terminal for ${task.title}`}
         style={{
-          backgroundColor: "var(--af-bg)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-bg)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="min-h-[340px] flex-1 overflow-hidden border p-2"
       />

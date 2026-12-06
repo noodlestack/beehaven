@@ -10,10 +10,13 @@ import type {
   QueueState,
   Repo,
   RepoCheckResult,
+  ResolveProposal,
+  TamperReport,
   Task,
   TaskEvent,
   TaskState,
   TestRun,
+  VerifyReport,
   WorktreeInfo,
 } from "../types/models";
 
@@ -47,6 +50,8 @@ const mockState: MockBackendState = {
       path: "C:/projects/my-app",
       base_branch: "main",
       test_command: "cargo test",
+      setup_command: "",
+      test_timeout_secs: 300,
       worktree_root: "C:/projects/my-app.worktrees",
       created_at: "2026-11-27T12:00:00Z",
     },
@@ -198,6 +203,7 @@ export const api = {
       detected_base_branch: "main",
       available_branches: ["main", "develop"],
       suggested_test_command: "cargo test",
+      suggested_setup_command: "",
       detected_agents: await this.agentsList(),
       clean_working_tree: true,
     };
@@ -206,13 +212,17 @@ export const api = {
   async repoOpen(
     path: string,
     baseBranch?: string,
-    testCommand?: string
+    testCommand?: string,
+    setupCommand?: string,
+    testTimeoutSecs?: number
   ): Promise<Repo> {
     if (isTauriRuntime()) {
       return invoke("repo_open", {
         path,
         baseBranch: baseBranch ?? null,
         testCommand: testCommand ?? null,
+        setupCommand: setupCommand ?? null,
+        testTimeoutSecs: testTimeoutSecs ?? null,
       });
     }
     const existing = mockState.repos.find((r) => r.path === path);
@@ -224,6 +234,8 @@ export const api = {
       path,
       base_branch: baseBranch || "main",
       test_command: testCommand || "cargo test",
+      setup_command: setupCommand || "",
+      test_timeout_secs: testTimeoutSecs || 300,
       worktree_root: `${path}.worktrees`,
       created_at: nowIso(),
     };
@@ -573,7 +585,103 @@ export const api = {
     if (isTauriRuntime()) {
       return invoke("diagnostics_export", { destinationPath: destinationPath ?? null });
     }
-    return "C:/beehaven/beehaven-diagnostics-20261127.json";
+    return "C:/beehaven/beehaven-diagnostics-20261206.json";
+  },
+
+  async verifySpeculative(
+    repoId: string,
+    gateOnOverlap = false
+  ): Promise<VerifyReport> {
+    if (isTauriRuntime()) {
+      return invoke("verify_speculative", { repoId, gateOnOverlap });
+    }
+    const active = mockState.tasks.filter(
+      (t) => t.repo_id === repoId && t.state !== "Merged" && t.state !== "Discarded"
+    );
+    return {
+      repo_path: "C:/projects/my-app",
+      base_branch: "main",
+      base_sha: "e41f82c0",
+      base_tests_passed: true,
+      branches: active.map((t) => ({
+        branch: t.branch,
+        sha: "a91f4c82",
+        tests_passed: true,
+        changed_files: ["src/auth/verify.rs", "src/routes/mod.rs"],
+        tamper: { branch: t.branch, clean: true, findings: [] },
+        duration_ms: 340,
+        log_tail: null,
+      })),
+      pairs: [
+        {
+          branch_a: "beehaven/task1-parser-streaming",
+          branch_b: "beehaven/task2-refactor-auth",
+          sha_a: "a91f4c82",
+          sha_b: "b82e19d0",
+          outcome: "CleanVerified",
+          overlapping_files: [],
+          conflicting_files: [],
+          merge_tree_oid: "9f3d1a2c",
+          summary: "Clean textual merge AND verification tests passed together.",
+          log_tail: null,
+          duration_ms: 410,
+        },
+        {
+          branch_a: "beehaven/task2-refactor-auth",
+          branch_b: "beehaven/task3-login-validation",
+          sha_a: "b82e19d0",
+          sha_b: "c74a22e1",
+          outcome: "TextualConflict",
+          overlapping_files: ["src/auth/verify.rs", "src/routes/mod.rs"],
+          conflicting_files: ["src/auth/verify.rs", "src/routes/mod.rs"],
+          merge_tree_oid: null,
+          summary: "Textual merge conflict in 2 file(s): src/auth/verify.rs, src/routes/mod.rs",
+          log_tail: null,
+          duration_ms: 42,
+        },
+      ],
+      preflight: {
+        ordered_branches: active.map((t) => t.branch),
+        passed: false,
+        failed_at_branch: "beehaven/task3-login-validation",
+        summary: "Queue preflight stopped at 'beehaven/task3-login-validation' due to textual conflict.",
+        log_tail: null,
+      },
+      suggested_order: active.map((t) => t.branch),
+      computed_at: nowIso(),
+    };
+  },
+
+  async tamperCheck(taskId: string): Promise<TamperReport> {
+    if (isTauriRuntime()) return invoke("tamper_check", { taskId, allowedPrefixes: null });
+    return { branch: taskId, clean: true, findings: [] };
+  },
+
+  async resolveConflict(
+    repoId: string,
+    branchA: string,
+    branchB: string,
+    agentCommand?: string
+  ): Promise<ResolveProposal> {
+    if (isTauriRuntime()) {
+      return invoke("resolve_conflict", {
+        repoId,
+        branchA,
+        branchB,
+        agentCommand: agentCommand ?? null,
+      });
+    }
+    return {
+      branch_a: branchA,
+      branch_b: branchB,
+      status: "Abstained",
+      reason: "Abstained: configure a headless agent command (e.g. `claude -p`) to generate a verified resolution proposal.",
+      conflicting_files: ["src/auth/verify.rs"],
+      proposal_patch: null,
+      tests_passed: false,
+      tamper_clean: true,
+      diff_lines_changed: 0,
+    };
   },
 
   async subscribe<T>(

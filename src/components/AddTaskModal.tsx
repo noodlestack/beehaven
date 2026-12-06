@@ -60,9 +60,9 @@ export function AddTaskModal() {
       <form
         onSubmit={(e) => void handleSubmit(e)}
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="flex w-full max-w-lg flex-col gap-4 border p-5 shadow-xl"
       >
@@ -70,7 +70,7 @@ export function AddTaskModal() {
           <h2 className="m-0 text-lg font-semibold">Add Parallel Task</h2>
           <button
             type="button"
-            className="af-btn py-1"
+            className="bh-btn py-1"
             onClick={() => setOpen(false)}
           >
             Esc
@@ -83,7 +83,7 @@ export function AddTaskModal() {
             autoFocus
             required
             type="text"
-            className="af-input"
+            className="bh-input"
             placeholder="e.g. Add rate limiting to /login"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -94,7 +94,7 @@ export function AddTaskModal() {
           <span className="font-semibold">Task prompt for agent</span>
           <textarea
             rows={4}
-            className="af-input resize-y"
+            className="bh-input resize-y"
             placeholder="Describe the change, acceptance tests to write, and constraints…"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -104,7 +104,7 @@ export function AddTaskModal() {
         <label className="flex flex-col gap-1 text-xs">
           <span className="font-semibold">Agent override (optional)</span>
           <select
-            className="af-input"
+            className="bh-input"
             value={agent}
             onChange={(e) => setAgent(e.target.value)}
           >
@@ -119,7 +119,7 @@ export function AddTaskModal() {
         <div className="flex items-center justify-end gap-2 pt-1">
           <button
             type="button"
-            className="af-btn"
+            className="bh-btn"
             onClick={() => setOpen(false)}
           >
             Cancel
@@ -127,7 +127,7 @@ export function AddTaskModal() {
           <button
             type="submit"
             disabled={submitting || !title.trim()}
-            className="af-btn af-btn-primary"
+            className="bh-btn bh-btn-primary"
           >
             {submitting ? "Creating worktree…" : "+ Add task"}
           </button>

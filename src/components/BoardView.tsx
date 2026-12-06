@@ -29,7 +29,7 @@ export function BoardView() {
           <h2 className="m-0 text-2xl font-bold">
             Welcome to Beehaven — Your Parallel Agent Hive
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm" style={{ color: "var(--af-muted)" }}>
+          <p className="mx-auto mt-2 max-w-xl text-sm" style={{ color: "var(--bh-muted)" }}>
             Send multiple AI coding agents to work at once without them stepping on each other’s files. Come back to tested, conflict-checked branches ready to merge.
           </p>
         </div>
@@ -37,59 +37,59 @@ export function BoardView() {
         <div className="grid w-full grid-cols-1 gap-3 text-left sm:grid-cols-2">
           <div
             style={{
-              backgroundColor: "var(--af-surface)",
-              borderColor: "var(--af-border)",
-              borderRadius: "var(--af-radius-panel)",
+              backgroundColor: "var(--bh-surface)",
+              borderColor: "var(--bh-border)",
+              borderRadius: "var(--bh-radius-panel)",
             }}
             className="border p-3.5 text-xs"
           >
             <strong className="text-sm">1. Isolated Honeycomb Cells</strong>
-            <p className="m-0 mt-1" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 mt-1" style={{ color: "var(--bh-muted)" }}>
               Every task gets its own Git worktree copy of your folder so parallel agents never overwrite one another.
             </p>
           </div>
           <div
             style={{
-              backgroundColor: "var(--af-surface)",
-              borderColor: "var(--af-border)",
-              borderRadius: "var(--af-radius-panel)",
+              backgroundColor: "var(--bh-surface)",
+              borderColor: "var(--bh-border)",
+              borderRadius: "var(--bh-radius-panel)",
             }}
             className="border p-3.5 text-xs"
           >
-            <strong className="text-sm" style={{ color: "var(--af-attention)" }}>
+            <strong className="text-sm" style={{ color: "var(--bh-attention)" }}>
               2. ▲ Waiting-for-You Priority
             </strong>
-            <p className="m-0 mt-1" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 mt-1" style={{ color: "var(--bh-muted)" }}>
               Calm by default. Only agents asking a question jump to the top so you know where you’re needed in two seconds.
             </p>
           </div>
           <div
             style={{
-              backgroundColor: "var(--af-surface)",
-              borderColor: "var(--af-border)",
-              borderRadius: "var(--af-radius-panel)",
+              backgroundColor: "var(--bh-surface)",
+              borderColor: "var(--bh-border)",
+              borderRadius: "var(--bh-radius-panel)",
             }}
             className="border p-3.5 text-xs"
           >
-            <strong className="text-sm" style={{ color: "var(--af-info)" }}>
+            <strong className="text-sm" style={{ color: "var(--bh-info)" }}>
               3. Pairwise Conflict Forecast
             </strong>
-            <p className="m-0 mt-1" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 mt-1" style={{ color: "var(--bh-muted)" }}>
               Simulates merges across every pair of active branches ahead of time and suggests the cleanest merge order.
             </p>
           </div>
           <div
             style={{
-              backgroundColor: "var(--af-surface)",
-              borderColor: "var(--af-border)",
-              borderRadius: "var(--af-radius-panel)",
+              backgroundColor: "var(--bh-surface)",
+              borderColor: "var(--bh-border)",
+              borderRadius: "var(--bh-radius-panel)",
             }}
             className="border p-3.5 text-xs"
           >
-            <strong className="text-sm" style={{ color: "var(--af-success)" }}>
+            <strong className="text-sm" style={{ color: "var(--bh-success)" }}>
               4. Test-Gated Merge Queue
             </strong>
-            <p className="m-0 mt-1" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 mt-1" style={{ color: "var(--bh-muted)" }}>
               Rebases each approved branch, runs your test suite in a clean folder, and fast-forwards only when green.
             </p>
           </div>
@@ -98,14 +98,14 @@ export function BoardView() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            className="af-btn af-btn-primary px-4 py-2 text-sm"
+            className="bh-btn bh-btn-primary px-4 py-2 text-sm"
             onClick={() => setOnboardingOpen(true)}
           >
             Open My Git Repository…
           </button>
           <button
             type="button"
-            className="af-btn af-btn-success px-4 py-2 text-sm"
+            className="bh-btn bh-btn-success px-4 py-2 text-sm"
             onClick={() =>
               void createDemoRepo().then((r) => {
                 if (r) {
@@ -166,21 +166,21 @@ export function BoardView() {
       <aside
         aria-label="Tasks grouped by priority"
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderRightColor: "var(--af-border)",
+          backgroundColor: "var(--bh-surface)",
+          borderRightColor: "var(--bh-border)",
         }}
         className="flex min-h-0 flex-col border-r"
       >
         <div
-          style={{ borderBottomColor: "var(--af-border)" }}
+          style={{ borderBottomColor: "var(--bh-border)" }}
           className="flex items-center justify-between border-b px-3 py-2.5 text-xs font-semibold uppercase tracking-wide"
         >
-          <span style={{ color: "var(--af-muted)" }}>
+          <span style={{ color: "var(--bh-muted)" }}>
             Tasks ({tasks.length})
           </span>
           <button
             type="button"
-            className="af-btn af-btn-primary py-1 text-xs"
+            className="bh-btn bh-btn-primary py-1 text-xs"
             onClick={() => setAddTaskOpen(true)}
           >
             + Add task
@@ -190,12 +190,12 @@ export function BoardView() {
         {tasks.length === 0 ? (
           /* Exact Empty State Microcopy from Section 3.7 */
           <div className="flex flex-1 flex-col items-start justify-center gap-3 p-5">
-            <p className="m-0 text-sm" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 text-sm" style={{ color: "var(--bh-muted)" }}>
               No tasks yet. Add one and an agent will start in its own copy of your repo.
             </p>
             <button
               type="button"
-              className="af-btn af-btn-primary"
+              className="bh-btn bh-btn-primary"
               onClick={() => setAddTaskOpen(true)}
             >
               + Add first task
@@ -210,8 +210,8 @@ export function BoardView() {
                   style={{
                     color:
                       group.id === "waiting"
-                        ? "var(--af-attention)"
-                        : "var(--af-muted)",
+                        ? "var(--bh-attention)"
+                        : "var(--bh-muted)",
                   }}
                 >
                   {group.title} ({group.items.length})
@@ -226,14 +226,14 @@ export function BoardView() {
                           onClick={() => selectTask(t.id)}
                           style={{
                             backgroundColor: isSelected
-                              ? "var(--af-surface-elevated)"
+                              ? "var(--bh-surface-elevated)"
                               : "transparent",
                             borderColor: isSelected
-                              ? "var(--af-accent)"
+                              ? "var(--bh-accent)"
                               : t.state === "WaitingForYou"
-                              ? "var(--af-attention)"
+                              ? "var(--bh-attention)"
                               : "transparent",
-                            borderRadius: "var(--af-radius-control)",
+                            borderRadius: "var(--bh-radius-control)",
                           }}
                           className="flex w-full flex-col gap-1 border px-2.5 py-2 text-left cursor-pointer"
                         >
@@ -244,8 +244,8 @@ export function BoardView() {
                             <StatusBadge state={t.state} compact />
                           </div>
                           <div
-                            className="af-mono truncate text-[11px]"
-                            style={{ color: "var(--af-muted)" }}
+                            className="bh-mono truncate text-[11px]"
+                            style={{ color: "var(--bh-muted)" }}
                           >
                             {t.branch} · {t.agent}
                           </div>
@@ -270,7 +270,7 @@ export function BoardView() {
         ) : (
           <div
             className="flex h-full items-center justify-center p-8 text-sm"
-            style={{ color: "var(--af-muted)" }}
+            style={{ color: "var(--bh-muted)" }}
           >
             Select a task on the left or add a new task to begin.
           </div>

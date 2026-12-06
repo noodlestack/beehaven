@@ -21,6 +21,8 @@ export interface Repo {
   path: string;
   base_branch: string;
   test_command: string;
+  setup_command: string;
+  test_timeout_secs: number;
   worktree_root: string;
   created_at: string;
 }
@@ -41,6 +43,7 @@ export interface RepoCheckResult {
   detected_base_branch: string;
   available_branches: string[];
   suggested_test_command: string;
+  suggested_setup_command: string;
   detected_agents: AgentInfo[];
   clean_working_tree: boolean;
 }
@@ -144,6 +147,84 @@ export interface ConflictMatrixReport {
   repo_id: string;
   cells: ConflictCell[];
   suggestion: MergeOrderSuggestion;
+}
+
+export type SemanticOutcome =
+  | "CleanVerified"
+  | "CleanSkippedNoOverlap"
+  | "TextualConflict"
+  | "SemanticConflict"
+  | "PreExistingFailure"
+  | "BranchFailure"
+  | "Error";
+
+export interface PairVerification {
+  branch_a: string;
+  branch_b: string;
+  sha_a: string;
+  sha_b: string;
+  outcome: SemanticOutcome;
+  overlapping_files: string[];
+  conflicting_files: string[];
+  merge_tree_oid: string | null;
+  summary: string;
+  log_tail: string | null;
+  duration_ms: number;
+}
+
+export interface TamperFinding {
+  file: string;
+  kind: string;
+  severity: "Warning" | "High";
+  detail: string;
+}
+
+export interface TamperReport {
+  branch: string;
+  clean: boolean;
+  findings: TamperFinding[];
+}
+
+export interface BranchCheckResult {
+  branch: string;
+  sha: string;
+  tests_passed: boolean;
+  changed_files: string[];
+  tamper: TamperReport;
+  duration_ms: number;
+  log_tail: string | null;
+}
+
+export interface PreflightResult {
+  ordered_branches: string[];
+  passed: boolean;
+  failed_at_branch: string | null;
+  summary: string;
+  log_tail: string | null;
+}
+
+export interface VerifyReport {
+  repo_path: string;
+  base_branch: string;
+  base_sha: string;
+  base_tests_passed: boolean;
+  branches: BranchCheckResult[];
+  pairs: PairVerification[];
+  preflight: PreflightResult | null;
+  suggested_order: string[];
+  computed_at: string;
+}
+
+export interface ResolveProposal {
+  branch_a: string;
+  branch_b: string;
+  status: "Proposed" | "Abstained" | "AlreadyClean";
+  reason: string;
+  conflicting_files: string[];
+  proposal_patch: string | null;
+  tests_passed: boolean;
+  tamper_clean: boolean;
+  diff_lines_changed: number;
 }
 
 export type QueueItemStatus =

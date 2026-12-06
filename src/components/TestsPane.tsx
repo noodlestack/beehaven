@@ -61,19 +61,19 @@ export function TestsPane({ task, testCommand }: TestsPaneProps) {
     <div className="flex h-full flex-col gap-3">
       <div
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="flex flex-wrap items-center justify-between gap-3 border p-3"
       >
         <div className="text-xs">
-          <div style={{ color: "var(--af-muted)" }}>Configured test command</div>
-          <code className="af-mono text-sm font-semibold">{testCommand}</code>
+          <div style={{ color: "var(--bh-muted)" }}>Configured test command</div>
+          <code className="bh-mono text-sm font-semibold">{testCommand}</code>
         </div>
         <button
           type="button"
-          className="af-btn af-btn-primary"
+          className="bh-btn bh-btn-primary"
           disabled={running}
           onClick={() => void handleRunTests()}
         >
@@ -84,18 +84,18 @@ export function TestsPane({ task, testCommand }: TestsPaneProps) {
       {running && (
         <pre
           style={{
-            backgroundColor: "var(--af-bg)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-panel)",
+            backgroundColor: "var(--bh-bg)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-panel)",
           }}
-          className="af-mono m-0 max-h-60 overflow-auto border p-3 text-xs"
+          className="bh-mono m-0 max-h-60 overflow-auto border p-3 text-xs"
         >
           {liveOutput || "Starting test process…"}
         </pre>
       )}
 
       {runs.length === 0 && !running ? (
-        <div className="p-4 text-sm" style={{ color: "var(--af-muted)" }}>
+        <div className="p-4 text-sm" style={{ color: "var(--bh-muted)" }}>
           No test runs recorded for this task yet. Press “Run tests in worktree” to verify its changes.
         </div>
       ) : (
@@ -106,9 +106,9 @@ export function TestsPane({ task, testCommand }: TestsPaneProps) {
               <div
                 key={r.id}
                 style={{
-                  backgroundColor: "var(--af-surface)",
-                  borderColor: "var(--af-border)",
-                  borderRadius: "var(--af-radius-panel)",
+                  backgroundColor: "var(--bh-surface)",
+                  borderColor: "var(--bh-border)",
+                  borderRadius: "var(--bh-radius-panel)",
                 }}
                 className="border"
               >
@@ -116,41 +116,41 @@ export function TestsPane({ task, testCommand }: TestsPaneProps) {
                   type="button"
                   onClick={() => setExpandedId(expanded ? null : r.id)}
                   className="flex w-full items-center justify-between gap-3 bg-transparent px-3 py-2.5 text-left text-xs cursor-pointer"
-                  style={{ color: "var(--af-text)" }}
+                  style={{ color: "var(--bh-text)" }}
                 >
                   <span className="flex items-center gap-2 font-semibold">
                     <span
                       style={{
-                        color: r.passed ? "var(--af-success)" : "var(--af-danger)",
+                        color: r.passed ? "var(--bh-success)" : "var(--bh-danger)",
                       }}
                     >
                       {r.passed ? "✔ Passed" : "✗ Failed"}
                     </span>
-                    <code className="af-mono" style={{ color: "var(--af-muted)" }}>
+                    <code className="bh-mono" style={{ color: "var(--bh-muted)" }}>
                       commit {r.commit_sha.slice(0, 8)}
                     </code>
                   </span>
-                  <span className="af-mono" style={{ color: "var(--af-muted)" }}>
+                  <span className="bh-mono" style={{ color: "var(--bh-muted)" }}>
                     {r.duration_ms} ms · {expanded ? "Hide logs ▴" : "Show logs ▾"}
                   </span>
                 </button>
                 {expanded && (
                   <div
                     className="border-t p-3"
-                    style={{ borderColor: "var(--af-border)" }}
+                    style={{ borderColor: "var(--bh-border)" }}
                   >
                     <div
-                      className="af-mono mb-1.5 text-[11px]"
-                      style={{ color: "var(--af-muted)" }}
+                      className="bh-mono mb-1.5 text-[11px]"
+                      style={{ color: "var(--bh-muted)" }}
                     >
                       Log file: {r.log_path}
                     </div>
                     <pre
                       style={{
-                        backgroundColor: "var(--af-bg)",
-                        borderRadius: "var(--af-radius-control)",
+                        backgroundColor: "var(--bh-bg)",
+                        borderRadius: "var(--bh-radius-control)",
                       }}
-                      className="af-mono m-0 max-h-64 overflow-auto p-2.5 text-xs whitespace-pre-wrap"
+                      className="bh-mono m-0 max-h-64 overflow-auto p-2.5 text-xs whitespace-pre-wrap"
                     >
                       {r.output_preview || "(No stdout/stderr output)"}
                     </pre>

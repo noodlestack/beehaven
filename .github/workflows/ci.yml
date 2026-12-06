@@ -36,8 +36,6 @@ jobs:
           components: rustfmt, clippy
 
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: "src-tauri -> target"
 
       - name: Install cargo-audit & cargo-deny
         if: runner.os == 'Linux'
@@ -58,16 +56,14 @@ jobs:
           pnpm test
           pnpm build
 
-      - name: Rust format, clippy, and integration tests
-        working-directory: src-tauri
+      - name: Rust workspace format, clippy, integration tests, and semantic benchmark
         run: |
           cargo fmt --all -- --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
 
       - name: Supply-chain security & license checks
         if: runner.os == 'Linux'
-        working-directory: src-tauri
         run: |
           cargo audit
           cargo deny check

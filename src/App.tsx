@@ -118,8 +118,8 @@ export function App() {
       {/* Top Header Bar (Section 3.2 Wireframe) */}
       <header
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderBottomColor: "var(--af-border)",
+          backgroundColor: "var(--bh-surface)",
+          borderBottomColor: "var(--bh-border)",
         }}
         className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5"
       >
@@ -128,7 +128,7 @@ export function App() {
             type="button"
             onClick={() => setActiveScreen("board")}
             className="flex items-center gap-2 border-0 bg-transparent p-0 text-base font-bold cursor-pointer"
-            style={{ color: "var(--af-text)" }}
+            style={{ color: "var(--bh-text)" }}
           >
             <svg
               aria-hidden="true"
@@ -140,19 +140,19 @@ export function App() {
               <polygon
                 points="512,140 660,225 660,395 512,480 364,395 364,225"
                 fill="none"
-                stroke="var(--af-attention)"
+                stroke="var(--bh-attention)"
                 strokeWidth="72"
               />
               <polygon
                 points="340,440 488,525 488,695 340,780 192,695 192,525"
                 fill="none"
-                stroke="var(--af-info)"
+                stroke="var(--bh-info)"
                 strokeWidth="72"
               />
               <polygon
                 points="684,440 832,525 832,695 684,780 536,695 536,525"
                 fill="none"
-                stroke="var(--af-success)"
+                stroke="var(--bh-success)"
                 strokeWidth="72"
               />
             </svg>
@@ -161,9 +161,9 @@ export function App() {
               <span
                 aria-label={`${waitingCount} task waiting for you`}
                 style={{
-                  color: "var(--af-attention)",
-                  borderColor: "var(--af-attention)",
-                  borderRadius: "var(--af-radius-control)",
+                  color: "var(--bh-attention)",
+                  borderColor: "var(--bh-attention)",
+                  borderRadius: "var(--bh-radius-control)",
                 }}
                 className="border px-1.5 py-0.5 text-xs font-semibold"
               >
@@ -174,14 +174,14 @@ export function App() {
 
           {repos.length > 0 && (
             <div className="flex items-center gap-2 text-xs">
-              <label htmlFor="repo-switcher" style={{ color: "var(--af-muted)" }}>
+              <label htmlFor="repo-switcher" style={{ color: "var(--bh-muted)" }}>
                 repo:
               </label>
               <select
                 id="repo-switcher"
                 value={activeRepoId ?? ""}
                 onChange={(e) => void selectRepo(e.target.value)}
-                className="af-input w-auto py-1 font-medium"
+                className="bh-input w-auto py-1 font-medium"
               >
                 {repos.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -190,8 +190,8 @@ export function App() {
                 ))}
               </select>
               {activeRepo && (
-                <span className="whitespace-nowrap" style={{ color: "var(--af-muted)" }}>
-                  base: <code className="af-mono">{activeRepo.base_branch}</code>
+                <span className="whitespace-nowrap" style={{ color: "var(--bh-muted)" }}>
+                  base: <code className="bh-mono">{activeRepo.base_branch}</code>
                 </span>
               )}
             </div>
@@ -199,7 +199,7 @@ export function App() {
 
           <button
             type="button"
-            className="af-btn whitespace-nowrap py-1 text-xs"
+            className="bh-btn whitespace-nowrap py-1 text-xs"
             onClick={() => setOnboardingOpen(true)}
           >
             Open repo…
@@ -211,7 +211,7 @@ export function App() {
           <button
             type="button"
             aria-current={activeScreen === "board" ? "page" : undefined}
-            className={`af-btn ${activeScreen === "board" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${activeScreen === "board" ? "bh-btn-primary" : ""}`}
             onClick={() => setActiveScreen("board")}
           >
             Board
@@ -219,7 +219,7 @@ export function App() {
           <button
             type="button"
             aria-current={activeScreen === "conflicts" ? "page" : undefined}
-            className={`af-btn ${activeScreen === "conflicts" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${activeScreen === "conflicts" ? "bh-btn-primary" : ""}`}
             onClick={() => setActiveScreen("conflicts")}
           >
             {conflictPairsCount > 0 ? `Conflicts (${conflictPairsCount})` : "Conflicts"}
@@ -227,7 +227,7 @@ export function App() {
           <button
             type="button"
             aria-current={activeScreen === "queue" ? "page" : undefined}
-            className={`af-btn ${activeScreen === "queue" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${activeScreen === "queue" ? "bh-btn-primary" : ""}`}
             onClick={() => setActiveScreen("queue")}
           >
             {approvedCount > 0 ? `Merge Queue (${approvedCount})` : "Merge Queue"}
@@ -235,14 +235,14 @@ export function App() {
           <button
             type="button"
             aria-current={activeScreen === "settings" ? "page" : undefined}
-            className={`af-btn ${activeScreen === "settings" ? "af-btn-primary" : ""}`}
+            className={`bh-btn ${activeScreen === "settings" ? "bh-btn-primary" : ""}`}
             onClick={() => setActiveScreen("settings")}
           >
             Settings
           </button>
           <button
             type="button"
-            className="af-btn af-btn-primary"
+            className="bh-btn bh-btn-primary"
             disabled={!activeRepo}
             onClick={() => setAddTaskOpen(true)}
           >
@@ -250,7 +250,7 @@ export function App() {
           </button>
           <button
             type="button"
-            className="af-btn af-mono text-xs"
+            className="bh-btn bh-mono text-xs"
             onClick={() => setCommandPaletteOpen(true)}
             aria-label="Open command palette (Ctrl+K)"
           >
@@ -264,22 +264,22 @@ export function App() {
         <div
           role="alert"
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderBottomColor: "var(--af-danger)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderBottomColor: "var(--bh-danger)",
           }}
           className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5 text-xs"
         >
           <div>
-            <strong style={{ color: "var(--af-danger)" }}>
+            <strong style={{ color: "var(--bh-danger)" }}>
               ✗ {bannerError.message}
             </strong>
             {bannerError.details && (
-              <span className="af-mono ml-2" style={{ color: "var(--af-muted)" }}>
+              <span className="bh-mono ml-2" style={{ color: "var(--bh-muted)" }}>
                 ({bannerError.details})
               </span>
             )}
           </div>
-          <button type="button" className="af-btn py-0.5" onClick={clearError}>
+          <button type="button" className="bh-btn py-0.5" onClick={clearError}>
             Dismiss
           </button>
         </div>
@@ -290,8 +290,8 @@ export function App() {
         <div
           role="status"
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderBottomColor: "var(--af-accent)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderBottomColor: "var(--bh-accent)",
           }}
           className="border-b px-4 py-1.5 text-xs"
         >
@@ -310,8 +310,8 @@ export function App() {
       {/* Bottom Global Summary & Navigation Bar (Section 3.2 Wireframe) */}
       <footer
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderTopColor: "var(--af-border)",
+          backgroundColor: "var(--bh-surface)",
+          borderTopColor: "var(--bh-border)",
         }}
         className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-2 text-xs"
       >
@@ -320,7 +320,7 @@ export function App() {
             type="button"
             onClick={() => setActiveScreen("queue")}
             className="border-0 bg-transparent p-0 cursor-pointer"
-            style={{ color: "var(--af-text)" }}
+            style={{ color: "var(--bh-text)" }}
           >
             <strong>Queue:</strong>{" "}
             {queue.running
@@ -335,7 +335,7 @@ export function App() {
             className="border-0 bg-transparent p-0 cursor-pointer"
             style={{
               color:
-                conflictPairsCount > 0 ? "var(--af-danger)" : "var(--af-text)",
+                conflictPairsCount > 0 ? "var(--bh-danger)" : "var(--bh-text)",
             }}
           >
             <strong>Conflicts:</strong>{" "}
@@ -343,11 +343,11 @@ export function App() {
               ? "✓ 0 pairs"
               : `✗ ${conflictPairsCount} pair${conflictPairsCount === 1 ? "" : "s"}`}
           </button>
-          <span style={{ color: "var(--af-muted)" }}>
+          <span style={{ color: "var(--bh-muted)" }}>
             <strong>Tests:</strong> {passedTests} passed, {failedTests} failed
           </span>
         </div>
-        <div style={{ color: "var(--af-muted)" }}>
+        <div style={{ color: "var(--bh-muted)" }}>
           Local-only · Zero telemetry · Backup patches enabled
         </div>
       </footer>

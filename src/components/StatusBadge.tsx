@@ -7,11 +7,11 @@ interface StatusBadgeProps {
 }
 
 const roleColorVar: Record<string, string> = {
-  muted: "var(--af-muted)",
-  info: "var(--af-info)",
-  attention: "var(--af-attention)",
-  success: "var(--af-success)",
-  danger: "var(--af-danger)",
+  muted: "var(--bh-muted)",
+  info: "var(--bh-info)",
+  attention: "var(--bh-attention)",
+  success: "var(--bh-success)",
+  danger: "var(--bh-danger)",
 };
 
 /**
@@ -20,7 +20,7 @@ const roleColorVar: Record<string, string> = {
  */
 export function StatusBadge({ state, compact = false }: StatusBadgeProps) {
   const meta = getStatusMeta(state);
-  const color = roleColorVar[meta.role] ?? "var(--af-muted)";
+  const color = roleColorVar[meta.role] ?? "var(--bh-muted)";
   const isAttention = state === "WaitingForYou";
 
   return (
@@ -29,15 +29,15 @@ export function StatusBadge({ state, compact = false }: StatusBadgeProps) {
       aria-label={`Status: ${meta.label}`}
       style={{
         color,
-        borderColor: isAttention ? color : "var(--af-border)",
-        backgroundColor: "var(--af-surface-elevated)",
-        borderRadius: "var(--af-radius-control)",
+        borderColor: isAttention ? color : "var(--bh-border)",
+        backgroundColor: "var(--bh-surface-elevated)",
+        borderRadius: "var(--bh-radius-control)",
       }}
       className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border font-medium select-none ${
         compact ? "px-1.5 py-0.5 text-xs" : "px-2.5 py-1 text-xs"
       }`}
     >
-      <span aria-hidden="true" className="af-mono text-sm leading-none">
+      <span aria-hidden="true" className="bh-mono text-sm leading-none">
         {meta.mark}
       </span>
       <span>{meta.label}</span>

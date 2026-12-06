@@ -1,8 +1,8 @@
 {
   "name": "beehaven",
   "private": true,
-  "version": "0.1.0",
-  "description": "Beehaven — Run multiple AI coding agents in parallel Git worktrees with conflict forecasting and a test-gated merge queue",
+  "version": "0.2.0",
+  "description": "Beehaven — Verified integration engine & parallel Git worktree cockpit for AI-written code (CLI, MCP server, and desktop app)",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -16,8 +16,8 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.2.0",
-    "@tauri-apps/plugin-dialog": "^2.2.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-webgl": "^0.18.0",
     "@xterm/xterm": "^5.5.0",

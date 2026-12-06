@@ -20,6 +20,8 @@ export function OnboardingWizard() {
   const [check, setCheck] = useState<RepoCheckResult | null>(null);
   const [baseBranch, setBaseBranch] = useState("main");
   const [testCommand, setTestCommand] = useState("cargo test");
+  const [setupCommand, setSetupCommand] = useState("");
+  const [testTimeoutSecs, setTestTimeoutSecs] = useState(300);
   const [chosenAgent, setChosenAgent] = useState(settings.default_agent);
   const [sampleTitle, setSampleTitle] = useState("");
   const [samplePrompt, setSamplePrompt] = useState("");
@@ -35,6 +37,7 @@ export function OnboardingWizard() {
       setCheck(res);
       setBaseBranch(res.detected_base_branch);
       setTestCommand(res.suggested_test_command);
+      setSetupCommand(res.suggested_setup_command ?? "");
       const installed = res.detected_agents.find((a) => a.installed);
       if (installed) setChosenAgent(installed.id);
     } catch (err) {
@@ -65,7 +68,11 @@ export function OnboardingWizard() {
       const repo = await openRepo(
         repoPath.trim(),
         baseBranch.trim(),
-        testCommand.trim()
+        testCommand.trim(),
+        setupCommand.trim() || null,
+        Number.isFinite(testTimeoutSecs) && testTimeoutSecs >= 10
+          ? testTimeoutSecs
+          : 300
       );
       if (!repo) return;
 
@@ -106,22 +113,22 @@ export function OnboardingWizard() {
       <form
         onSubmit={(e) => void handleFinish(e)}
         style={{
-          backgroundColor: "var(--af-surface)",
-          borderColor: "var(--af-border)",
-          borderRadius: "var(--af-radius-panel)",
+          backgroundColor: "var(--bh-surface)",
+          borderColor: "var(--bh-border)",
+          borderRadius: "var(--bh-radius-panel)",
         }}
         className="flex max-h-[92vh] w-full max-w-xl flex-col gap-4 overflow-y-auto border p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="m-0 text-xl font-semibold">Set up Beehaven</h2>
-            <p className="m-0 mt-1 text-xs" style={{ color: "var(--af-muted)" }}>
+            <p className="m-0 mt-1 text-xs" style={{ color: "var(--bh-muted)" }}>
               Connect a local Git repository, or launch a safe 1-click practice sandbox to test-drive every feature first.
             </p>
           </div>
           <button
             type="button"
-            className="af-btn py-1"
+            className="bh-btn py-1"
             onClick={() => setOpen(false)}
           >
             Close
@@ -131,24 +138,24 @@ export function OnboardingWizard() {
         {/* Instant Practice Sandbox Callout */}
         <div
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderColor: "var(--af-success)",
-            borderRadius: "var(--af-radius-control)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderColor: "var(--bh-success)",
+            borderRadius: "var(--bh-radius-control)",
           }}
           className="flex flex-wrap items-center justify-between gap-3 border p-3 text-xs"
         >
           <div>
-            <strong style={{ color: "var(--af-success)" }}>
+            <strong style={{ color: "var(--bh-success)" }}>
               New to Beehaven? Try it safely in 1 click
             </strong>
-            <div style={{ color: "var(--af-muted)" }}>
+            <div style={{ color: "var(--bh-muted)" }}>
               Creates a real sample Git repository with 4 worktrees, passing tests, and a live merge conflict demo.
             </div>
           </div>
           <button
             type="button"
             disabled={busy}
-            className="af-btn af-btn-success shrink-0"
+            className="bh-btn bh-btn-success shrink-0"
             onClick={() => {
               setBusy(true);
               void createDemoRepo()
@@ -175,7 +182,7 @@ export function OnboardingWizard() {
               id="onboard-repo-path"
               required
               type="text"
-              className="af-input"
+              className="bh-input"
               placeholder="C:/path/to/your/git-repo"
               value={repoPath}
               onChange={(e) => setRepoPath(e.target.value)}
@@ -183,14 +190,14 @@ export function OnboardingWizard() {
             />
             <button
               type="button"
-              className="af-btn shrink-0"
+              className="bh-btn shrink-0"
               onClick={() => void handleBrowse()}
             >
               Browse…
             </button>
             <button
               type="button"
-              className="af-btn shrink-0"
+              className="bh-btn shrink-0"
               onClick={() => void inspectFolder(repoPath)}
             >
               Check
@@ -200,12 +207,12 @@ export function OnboardingWizard() {
           {check && (
             <div
               style={{
-                backgroundColor: "var(--af-surface-elevated)",
+                backgroundColor: "var(--bh-surface-elevated)",
                 borderColor:
                   check.git_version_ok && check.is_git_repo
-                    ? "var(--af-success)"
-                    : "var(--af-danger)",
-                borderRadius: "var(--af-radius-control)",
+                    ? "var(--bh-success)"
+                    : "var(--bh-danger)",
+                borderRadius: "var(--bh-radius-control)",
               }}
               className="mt-1 border p-2.5 text-xs"
             >
@@ -227,7 +234,7 @@ export function OnboardingWizard() {
             <span className="font-semibold">2. Base branch</span>
             <input
               type="text"
-              className="af-input"
+              className="bh-input"
               value={baseBranch}
               onChange={(e) => setBaseBranch(e.target.value)}
             />
@@ -236,9 +243,34 @@ export function OnboardingWizard() {
             <span className="font-semibold">3. Verification test command</span>
             <input
               type="text"
-              className="af-input af-mono"
+              className="bh-input bh-mono"
               value={testCommand}
               onChange={(e) => setTestCommand(e.target.value)}
+            />
+          </label>
+        </div>
+
+        {/* Optional Worktree Setup & Timeout */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="flex flex-col gap-1 text-xs sm:col-span-2">
+            <span className="font-semibold">Worktree setup command (optional)</span>
+            <input
+              type="text"
+              className="bh-input bh-mono"
+              placeholder="e.g. pnpm install --frozen-lockfile"
+              value={setupCommand}
+              onChange={(e) => setSetupCommand(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs">
+            <span className="font-semibold">Test timeout (sec)</span>
+            <input
+              type="number"
+              min={10}
+              max={3600}
+              className="bh-input bh-mono"
+              value={testTimeoutSecs}
+              onChange={(e) => setTestTimeoutSecs(Number(e.target.value) || 300)}
             />
           </label>
         </div>
@@ -250,7 +282,7 @@ export function OnboardingWizard() {
           </label>
           <select
             id="onboard-agent"
-            className="af-input"
+            className="bh-input"
             value={chosenAgent}
             onChange={(e) => setChosenAgent(e.target.value)}
           >
@@ -263,17 +295,17 @@ export function OnboardingWizard() {
               </option>
             ))}
           </select>
-          <p className="m-0 mt-1" style={{ color: "var(--af-muted)" }}>
-            Security note: Coding agents run locally with your OS user account’s permissions inside sibling worktree folders (<code className="af-mono">&lt;repo&gt;.worktrees/</code>).
+          <p className="m-0 mt-1" style={{ color: "var(--bh-muted)" }}>
+            Security note: Coding agents run locally with your OS user account’s permissions inside sibling worktree folders (<code className="bh-mono">&lt;repo&gt;.worktrees/</code>).
           </p>
         </div>
 
         {/* Step 4: Optional First Sample Task */}
         <div
           style={{
-            backgroundColor: "var(--af-surface-elevated)",
-            borderColor: "var(--af-border)",
-            borderRadius: "var(--af-radius-control)",
+            backgroundColor: "var(--bh-surface-elevated)",
+            borderColor: "var(--bh-border)",
+            borderRadius: "var(--bh-radius-control)",
           }}
           className="flex flex-col gap-2 border p-3 text-xs"
         >
@@ -281,7 +313,7 @@ export function OnboardingWizard() {
             <span className="font-semibold">Optional: Add your first task now</span>
             <button
               type="button"
-              className="af-btn py-0.5 text-[11px]"
+              className="bh-btn py-0.5 text-[11px]"
               onClick={() => {
                 setSampleTitle("Audit test coverage & document gaps");
                 setSamplePrompt(
@@ -294,7 +326,7 @@ export function OnboardingWizard() {
           </div>
           <input
             type="text"
-            className="af-input"
+            className="bh-input"
             placeholder="First task title (leave blank to skip)"
             value={sampleTitle}
             onChange={(e) => setSampleTitle(e.target.value)}
@@ -302,7 +334,7 @@ export function OnboardingWizard() {
           {sampleTitle && (
             <textarea
               rows={2}
-              className="af-input"
+              className="bh-input"
               placeholder="Prompt instructions…"
               value={samplePrompt}
               onChange={(e) => setSamplePrompt(e.target.value)}
@@ -313,7 +345,7 @@ export function OnboardingWizard() {
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
-            className="af-btn"
+            className="bh-btn"
             onClick={() => setOpen(false)}
           >
             Cancel
@@ -321,7 +353,7 @@ export function OnboardingWizard() {
           <button
             type="submit"
             disabled={busy || !repoPath.trim()}
-            className="af-btn af-btn-primary"
+            className="bh-btn bh-btn-primary"
           >
             {busy ? "Opening…" : "Open repository & finish setup"}
           </button>
