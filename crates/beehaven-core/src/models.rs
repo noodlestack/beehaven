@@ -320,6 +320,66 @@ pub struct PairVerification {
 pub enum TamperSeverity {
     Warning,
     High,
+    Critical,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ConflictClass {
+    ApiContractMismatch,
+    BehavioralConflict,
+    SharedStateRace,
+    SchemaMigrationMismatch,
+    TestTampering,
+    CoverageRemoval,
+    CiBypass,
+    ConfigDisagreement,
+    DependencyMismatch,
+    LockfileMismatch,
+    SecretLeak,
+    BuildArtifactMismatch,
+    Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum FindingSeverity {
+    Critical,
+    High,
+    Medium,
+    Low,
+    Informational,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum ReproducibilityStage {
+    Detected,
+    Reproduced,
+    IndependentlyConfirmed,
+    FixProposed,
+    FixVerified,
+    HumanApproved,
+    Suppressed,
+    Unresolved,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VerificationFinding {
+    pub id: String,
+    pub conflict_class: ConflictClass,
+    pub severity: FindingSeverity,
+    pub confidence: f64,
+    pub reproducibility_stage: ReproducibilityStage,
+    pub evidence: String,
+    pub affected_files: Vec<String>,
+    pub affected_branches: Vec<String>,
+    pub minimal_reproducer: Option<String>,
+    pub suggested_fix: Option<String>,
+    pub provenance_hash: String,
+    pub suppression_scope: Option<String>,
+    pub requires_intent_review: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -373,6 +433,10 @@ pub struct VerifyReport {
     pub preflight: Option<PreflightResult>,
     pub suggested_order: Vec<String>,
     pub computed_at: String,
+    #[serde(default)]
+    pub findings: Vec<VerificationFinding>,
+    #[serde(default)]
+    pub provenance_hash: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -175,8 +175,56 @@ export interface PairVerification {
 export interface TamperFinding {
   file: string;
   kind: string;
-  severity: "Warning" | "High";
+  severity: "Warning" | "High" | "Critical";
   detail: string;
+}
+
+export type ConflictClass =
+  | "ApiContractMismatch"
+  | "BehavioralConflict"
+  | "SharedStateRace"
+  | "SchemaMigrationMismatch"
+  | "TestTampering"
+  | "CoverageRemoval"
+  | "CiBypass"
+  | "ConfigDisagreement"
+  | "DependencyMismatch"
+  | "LockfileMismatch"
+  | "SecretLeak"
+  | "BuildArtifactMismatch"
+  | "Other";
+
+export type FindingSeverity =
+  | "Critical"
+  | "High"
+  | "Medium"
+  | "Low"
+  | "Informational";
+
+export type ReproducibilityStage =
+  | "Detected"
+  | "Reproduced"
+  | "IndependentlyConfirmed"
+  | "FixProposed"
+  | "FixVerified"
+  | "HumanApproved"
+  | "Suppressed"
+  | "Unresolved";
+
+export interface VerificationFinding {
+  id: string;
+  conflict_class: ConflictClass;
+  severity: FindingSeverity;
+  confidence: number;
+  reproducibility_stage: ReproducibilityStage;
+  evidence: string;
+  affected_files: string[];
+  affected_branches: string[];
+  minimal_reproducer: string | null;
+  suggested_fix: string | null;
+  provenance_hash: string;
+  suppression_scope: string | null;
+  requires_intent_review: boolean;
 }
 
 export interface TamperReport {
@@ -213,6 +261,8 @@ export interface VerifyReport {
   preflight: PreflightResult | null;
   suggested_order: string[];
   computed_at: string;
+  findings?: VerificationFinding[];
+  provenance_hash?: string;
 }
 
 export interface ResolveProposal {

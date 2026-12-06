@@ -2,5 +2,6 @@
 import type { BranchCheckResult } from "./BranchCheckResult";
 import type { PairVerification } from "./PairVerification";
 import type { PreflightResult } from "./PreflightResult";
+import type { VerificationFinding } from "./VerificationFinding";
 
-export type VerifyReport = { repo_path: string, base_branch: string, base_sha: string, base_tests_passed: boolean, branches: Array<BranchCheckResult>, pairs: Array<PairVerification>, preflight: PreflightResult | null, suggested_order: Array<string>, computed_at: string, };
+export type VerifyReport = { repo_path: string, base_branch: string, base_sha: string, base_tests_passed: boolean, branches: Array<BranchCheckResult>, pairs: Array<PairVerification>, preflight: PreflightResult | null, suggested_order: Array<string>, computed_at: string, findings: Array<VerificationFinding>, provenance_hash: string, };
