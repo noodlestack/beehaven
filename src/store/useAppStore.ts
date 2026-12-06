@@ -13,7 +13,13 @@ import type {
   WorktreeInfo,
 } from "../types/models";
 
-export type ActiveScreen = "board" | "conflicts" | "queue" | "settings";
+export type ActiveScreen =
+  | "board"
+  | "conflicts"
+  | "queue"
+  | "learning"
+  | "sandbox"
+  | "settings";
 export type DetailTab = "terminal" | "changes" | "tests" | "conflicts";
 
 interface AppStoreState {

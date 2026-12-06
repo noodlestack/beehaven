@@ -5,13 +5,13 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use crate::error::{AppError, AppResult};
 use crate::models::{
-    AppSettings, ConflictCell, ConflictStatus, Repo, SessionRecord, Task, TaskEvent, TaskState,
-    TestRun,
+    AppSettings, ConflictCell, ConflictStatus, PlaybookRecord, PlaybookStatus, Repo, SessionRecord,
+    Task, TaskEvent, TaskState, TestRun, TrajectoryKind, TrajectoryRecord,
 };
 use crate::sync_util::lock_unpoisoned;
 use crate::time_util::now_rfc3339;
 
-const CURRENT_SCHEMA_VERSION: i32 = 2;
+const CURRENT_SCHEMA_VERSION: i32 = 3;
 
 pub struct Store {
     conn: Mutex<Connection>,
@@ -180,6 +180,47 @@ impl Store {
                     PRIMARY KEY(commit_sha, test_command)
                 );
                 PRAGMA user_version = 2;",
+            )?;
+        }
+
+        if version < 3 {
+            conn.execute_batch(
+                "CREATE TABLE IF NOT EXISTS trajectories (
+                    id TEXT PRIMARY KEY,
+                    repo_path TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    summary TEXT NOT NULL,
+                    branches_json TEXT NOT NULL,
+                    files_json TEXT NOT NULL,
+                    resolution TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE VIRTUAL TABLE IF NOT EXISTS trajectories_fts USING fts5(
+                    trajectory_id UNINDEXED,
+                    repo_path UNINDEXED,
+                    title,
+                    summary,
+                    files,
+                    resolution
+                );
+
+                CREATE TABLE IF NOT EXISTS playbooks (
+                    repo_path TEXT NOT NULL,
+                    slug TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    summary TEXT NOT NULL,
+                    file_patterns_json TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    hits INTEGER NOT NULL DEFAULT 0,
+                    skill_path TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    last_used_at TEXT NOT NULL,
+                    PRIMARY KEY(repo_path, slug)
+                );
+
+                PRAGMA user_version = 3;",
             )?;
         }
 
@@ -801,6 +842,243 @@ impl Store {
         }
         Ok((recovered, warnings))
     }
+
+    // ---- Hermes-Inspired FTS5 Trajectory & Playbook Store (v0.3.0) ----
+
+    pub fn record_trajectory(&self, rec: &TrajectoryRecord) -> AppResult<()> {
+        let conn = lock_unpoisoned(&self.conn);
+        let branches_json = serde_json::to_string(&rec.branches)?;
+        let files_json = serde_json::to_string(&rec.files)?;
+        let files_flat = rec.files.join(" ");
+
+        conn.execute(
+            "INSERT OR REPLACE INTO trajectories
+             (id, repo_path, kind, title, summary, branches_json, files_json, resolution, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                rec.id,
+                rec.repo_path,
+                rec.kind.as_str(),
+                rec.title,
+                rec.summary,
+                branches_json,
+                files_json,
+                rec.resolution,
+                rec.created_at,
+            ],
+        )?;
+
+        conn.execute(
+            "DELETE FROM trajectories_fts WHERE trajectory_id = ?1",
+            params![rec.id],
+        )?;
+        conn.execute(
+            "INSERT INTO trajectories_fts (trajectory_id, repo_path, title, summary, files, resolution)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                rec.id,
+                rec.repo_path,
+                rec.title,
+                rec.summary,
+                files_flat,
+                rec.resolution,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn search_trajectories(
+        &self,
+        repo_path: Option<&str>,
+        query: &str,
+        limit: usize,
+    ) -> AppResult<Vec<TrajectoryRecord>> {
+        let conn = lock_unpoisoned(&self.conn);
+        let lim = limit.clamp(1, 100) as i64;
+        let trimmed = query.trim();
+
+        let map_row = |row: &rusqlite::Row<'_>| -> rusqlite::Result<TrajectoryRecord> {
+            let kind_s: String = row.get(2)?;
+            let branches_s: String = row.get(5)?;
+            let files_s: String = row.get(6)?;
+            Ok(TrajectoryRecord {
+                id: row.get(0)?,
+                repo_path: row.get(1)?,
+                kind: TrajectoryKind::from_db(&kind_s),
+                title: row.get(3)?,
+                summary: row.get(4)?,
+                branches: serde_json::from_str(&branches_s).unwrap_or_default(),
+                files: serde_json::from_str(&files_s).unwrap_or_default(),
+                resolution: row.get(7)?,
+                created_at: row.get(8)?,
+            })
+        };
+
+        if trimmed.is_empty() {
+            if let Some(rp) = repo_path {
+                let mut stmt = conn.prepare(
+                    "SELECT id, repo_path, kind, title, summary, branches_json, files_json, resolution, created_at
+                     FROM trajectories WHERE repo_path = ?1 ORDER BY created_at DESC LIMIT ?2",
+                )?;
+                let rows = stmt.query_map(params![rp, lim], map_row)?;
+                return Ok(rows.filter_map(Result::ok).collect());
+            } else {
+                let mut stmt = conn.prepare(
+                    "SELECT id, repo_path, kind, title, summary, branches_json, files_json, resolution, created_at
+                     FROM trajectories ORDER BY created_at DESC LIMIT ?1",
+                )?;
+                let rows = stmt.query_map(params![lim], map_row)?;
+                return Ok(rows.filter_map(Result::ok).collect());
+            }
+        }
+
+        // Sanitize user query into safe FTS5 prefix tokens (prevents FTS5 syntax errors on punctuation)
+        let fts_query = sanitize_fts_query(trimmed);
+        if fts_query.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        if let Some(rp) = repo_path {
+            let mut stmt = conn.prepare(
+                "SELECT t.id, t.repo_path, t.kind, t.title, t.summary, t.branches_json, t.files_json, t.resolution, t.created_at
+                 FROM trajectories_fts f
+                 JOIN trajectories t ON t.id = f.trajectory_id
+                 WHERE f.trajectories_fts MATCH ?1 AND t.repo_path = ?2
+                 ORDER BY bm25(trajectories_fts), t.created_at DESC
+                 LIMIT ?3",
+            )?;
+            let rows = stmt.query_map(params![fts_query, rp, lim], map_row)?;
+            Ok(rows.filter_map(Result::ok).collect())
+        } else {
+            let mut stmt = conn.prepare(
+                "SELECT t.id, t.repo_path, t.kind, t.title, t.summary, t.branches_json, t.files_json, t.resolution, t.created_at
+                 FROM trajectories_fts f
+                 JOIN trajectories t ON t.id = f.trajectory_id
+                 WHERE f.trajectories_fts MATCH ?1
+                 ORDER BY bm25(trajectories_fts), t.created_at DESC
+                 LIMIT ?2",
+            )?;
+            let rows = stmt.query_map(params![fts_query, lim], map_row)?;
+            Ok(rows.filter_map(Result::ok).collect())
+        }
+    }
+
+    pub fn upsert_playbook(&self, pb: &PlaybookRecord) -> AppResult<()> {
+        let conn = lock_unpoisoned(&self.conn);
+        let patterns_json = serde_json::to_string(&pb.file_patterns)?;
+        conn.execute(
+            "INSERT INTO playbooks
+             (repo_path, slug, title, summary, file_patterns_json, status, hits, skill_path, created_at, last_used_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+             ON CONFLICT(repo_path, slug) DO UPDATE SET
+               title = excluded.title,
+               summary = excluded.summary,
+               file_patterns_json = excluded.file_patterns_json,
+               status = excluded.status,
+               hits = excluded.hits,
+               skill_path = excluded.skill_path,
+               last_used_at = excluded.last_used_at",
+            params![
+                pb.repo_path,
+                pb.slug,
+                pb.title,
+                pb.summary,
+                patterns_json,
+                pb.status.as_str(),
+                pb.hits,
+                pb.skill_path,
+                pb.created_at,
+                pb.last_used_at,
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_playbooks(
+        &self,
+        repo_path: Option<&str>,
+        include_archived: bool,
+    ) -> AppResult<Vec<PlaybookRecord>> {
+        let conn = lock_unpoisoned(&self.conn);
+        let map_row = |row: &rusqlite::Row<'_>| -> rusqlite::Result<PlaybookRecord> {
+            let patterns_s: String = row.get(4)?;
+            let status_s: String = row.get(5)?;
+            Ok(PlaybookRecord {
+                repo_path: row.get(0)?,
+                slug: row.get(1)?,
+                title: row.get(2)?,
+                summary: row.get(3)?,
+                file_patterns: serde_json::from_str(&patterns_s).unwrap_or_default(),
+                status: PlaybookStatus::from_db(&status_s),
+                hits: row.get(6)?,
+                skill_path: row.get(7)?,
+                created_at: row.get(8)?,
+                last_used_at: row.get(9)?,
+            })
+        };
+
+        let mut all: Vec<PlaybookRecord> = if let Some(rp) = repo_path {
+            let mut stmt = conn.prepare(
+                "SELECT repo_path, slug, title, summary, file_patterns_json, status, hits, skill_path, created_at, last_used_at
+                 FROM playbooks WHERE repo_path = ?1 ORDER BY hits DESC, last_used_at DESC",
+            )?;
+            let rows = stmt.query_map(params![rp], map_row)?;
+            rows.filter_map(Result::ok).collect()
+        } else {
+            let mut stmt = conn.prepare(
+                "SELECT repo_path, slug, title, summary, file_patterns_json, status, hits, skill_path, created_at, last_used_at
+                 FROM playbooks ORDER BY hits DESC, last_used_at DESC",
+            )?;
+            let rows = stmt.query_map([], map_row)?;
+            rows.filter_map(Result::ok).collect()
+        };
+
+        if !include_archived {
+            all.retain(|p| p.status != PlaybookStatus::Archived);
+        }
+        Ok(all)
+    }
+
+    pub fn touch_playbook_hit(&self, repo_path: &str, slug: &str) -> AppResult<()> {
+        let conn = lock_unpoisoned(&self.conn);
+        conn.execute(
+            "UPDATE playbooks SET hits = hits + 1, status = 'Active', last_used_at = ?1
+             WHERE repo_path = ?2 AND slug = ?3",
+            params![now_rfc3339(), repo_path, slug],
+        )?;
+        Ok(())
+    }
+
+    pub fn update_playbook_status(
+        &self,
+        repo_path: &str,
+        slug: &str,
+        status: PlaybookStatus,
+        new_skill_path: Option<&str>,
+    ) -> AppResult<()> {
+        let conn = lock_unpoisoned(&self.conn);
+        if let Some(p) = new_skill_path {
+            conn.execute(
+                "UPDATE playbooks SET status = ?1, skill_path = ?2 WHERE repo_path = ?3 AND slug = ?4",
+                params![status.as_str(), p, repo_path, slug],
+            )?;
+        } else {
+            conn.execute(
+                "UPDATE playbooks SET status = ?1 WHERE repo_path = ?2 AND slug = ?3",
+                params![status.as_str(), repo_path, slug],
+            )?;
+        }
+        Ok(())
+    }
+}
+
+fn sanitize_fts_query(raw: &str) -> String {
+    let tokens: Vec<String> = raw
+        .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '-')
+        .filter(|t| !t.is_empty())
+        .map(|t| format!("\"{}\"*", t.replace('"', "")))
+        .collect();
+    tokens.join(" OR ")
 }
 
 #[cfg(test)]

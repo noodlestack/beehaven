@@ -11,6 +11,8 @@ import { AddTaskModal } from "./components/AddTaskModal";
 import { BoardView } from "./components/BoardView";
 import { CommandPalette } from "./components/CommandPalette";
 import { ConflictMatrixView } from "./components/ConflictMatrixView";
+import { GuacamoleView } from "./components/GuacamoleView";
+import { LearningView } from "./components/LearningView";
 import { MergeQueueView } from "./components/MergeQueueView";
 import { OnboardingWizard } from "./components/OnboardingWizard";
 import { SettingsView } from "./components/SettingsView";
@@ -234,6 +236,22 @@ export function App() {
           </button>
           <button
             type="button"
+            aria-current={activeScreen === "learning" ? "page" : undefined}
+            className={`bh-btn ${activeScreen === "learning" ? "bh-btn-primary" : ""}`}
+            onClick={() => setActiveScreen("learning")}
+          >
+            Memory
+          </button>
+          <button
+            type="button"
+            aria-current={activeScreen === "sandbox" ? "page" : undefined}
+            className={`bh-btn ${activeScreen === "sandbox" ? "bh-btn-primary" : ""}`}
+            onClick={() => setActiveScreen("sandbox")}
+          >
+            Sandbox
+          </button>
+          <button
+            type="button"
             aria-current={activeScreen === "settings" ? "page" : undefined}
             className={`bh-btn ${activeScreen === "settings" ? "bh-btn-primary" : ""}`}
             onClick={() => setActiveScreen("settings")}
@@ -304,6 +322,8 @@ export function App() {
         {activeScreen === "board" && <BoardView />}
         {activeScreen === "conflicts" && <ConflictMatrixView />}
         {activeScreen === "queue" && <MergeQueueView />}
+        {activeScreen === "learning" && <LearningView />}
+        {activeScreen === "sandbox" && <GuacamoleView />}
         {activeScreen === "settings" && <SettingsView />}
       </main>
 

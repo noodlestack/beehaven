@@ -5,17 +5,25 @@ import type {
   AppErrorPayload,
   AppSettings,
   ConflictMatrixReport,
+  CuratorReport,
   DiffSummary,
   FileDiff,
+  GuacConnectRequest,
+  GuacDaemonStatus,
+  GuacRecordingInfo,
+  GuacSessionInfo,
+  PlaybookRecord,
   QueueState,
   Repo,
   RepoCheckResult,
+  RepoMemoryFiles,
   ResolveProposal,
   TamperReport,
   Task,
   TaskEvent,
   TaskState,
   TestRun,
+  TrajectoryRecord,
   VerifyReport,
   WorktreeInfo,
 } from "../types/models";
@@ -682,6 +690,174 @@ export const api = {
       tamper_clean: true,
       diff_lines_changed: 0,
     };
+  },
+
+  async memoryGet(repoId: string): Promise<RepoMemoryFiles> {
+    if (isTauriRuntime()) return invoke("memory_get", { repoId });
+    return {
+      repo_path: "C:/projects/beehaven-demo",
+      memory_md:
+        "# Repository Integration Memory\n\n- [2026-12-06] Serialize concurrent edits to `src/pricing.rs` to avoid semantic tax/discount drift.\n",
+      user_md:
+        "# Operator Preferences\n\n- Always run `beehaven-cli verify` before queuing merges.\n",
+      memory_bytes: 128,
+      user_bytes: 86,
+      max_bytes: 16384,
+    };
+  },
+
+  async memorySave(
+    repoId: string,
+    memoryMd: string,
+    userMd: string
+  ): Promise<RepoMemoryFiles> {
+    if (isTauriRuntime()) {
+      return invoke("memory_save", { repoId, memoryMd, userMd });
+    }
+    return {
+      repo_path: "C:/projects/beehaven-demo",
+      memory_md: memoryMd,
+      user_md: userMd,
+      memory_bytes: memoryMd.length,
+      user_bytes: userMd.length,
+      max_bytes: 16384,
+    };
+  },
+
+  async trajectoriesSearch(
+    repoId: string | null,
+    query: string,
+    limit = 25
+  ): Promise<TrajectoryRecord[]> {
+    if (isTauriRuntime()) {
+      return invoke("trajectories_search", { repoId, query, limit });
+    }
+    const sample: TrajectoryRecord[] = [
+      {
+        id: "traj-demo-1",
+        repo_path: "C:/projects/beehaven-demo",
+        kind: "SemanticConflict",
+        title: "Semantic conflict: feat/auth-rate-limit + feat/login-validation",
+        summary:
+          "Both branches merged cleanly textually, passed tests alone, and failed integration tests together.",
+        branches: ["feat/auth-rate-limit", "feat/login-validation"],
+        files: ["src/routes/mod.rs"],
+        resolution: "Run speculative merge verification before queuing shared router edits.",
+        created_at: nowIso(),
+      },
+    ];
+    if (!query.trim()) return sample;
+    const q = query.toLowerCase();
+    return sample.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.summary.toLowerCase().includes(q) ||
+        t.resolution.toLowerCase().includes(q)
+    );
+  },
+
+  async playbooksList(
+    repoId: string,
+    includeArchived = false
+  ): Promise<PlaybookRecord[]> {
+    if (isTauriRuntime()) {
+      return invoke("playbooks_list", { repoId, includeArchived });
+    }
+    return [
+      {
+        repo_path: "C:/projects/beehaven-demo",
+        slug: "router-semantic-guard",
+        title: "Router Semantic Conflict Guard",
+        summary: "Verify combined auth + routing branches before landing to main",
+        file_patterns: ["src/routes/*"],
+        status: "Active",
+        hits: 3,
+        skill_path: ".beehaven/skills/router-semantic-guard/SKILL.md",
+        created_at: nowIso(),
+        last_used_at: nowIso(),
+      },
+    ];
+  },
+
+  async playbookDistill(
+    repoId: string,
+    title: string,
+    summary: string,
+    filePatterns: string[],
+    stepsMarkdown: string
+  ): Promise<PlaybookRecord> {
+    if (isTauriRuntime()) {
+      return invoke("playbook_distill", {
+        repoId,
+        title,
+        summary,
+        filePatterns,
+        stepsMarkdown,
+      });
+    }
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    return {
+      repo_path: "C:/projects/beehaven-demo",
+      slug,
+      title,
+      summary,
+      file_patterns: filePatterns,
+      status: "Active",
+      hits: 1,
+      skill_path: `.beehaven/skills/${slug}/SKILL.md`,
+      created_at: nowIso(),
+      last_used_at: nowIso(),
+    };
+  },
+
+  async playbookRead(repoId: string, slug: string): Promise<string> {
+    if (isTauriRuntime()) return invoke("playbook_read", { repoId, slug });
+    return `---\nname: ${slug}\n---\n\n# ${slug}\n\n## Verified Procedure\n\n1. Run \`beehaven-cli verify\` on parallel branches before merging.\n`;
+  },
+
+  async curatorRun(repoId: string, minHits = 1): Promise<CuratorReport> {
+    if (isTauriRuntime()) return invoke("curator_run", { repoId, minHits });
+    return {
+      scanned: 1,
+      marked_stale: [],
+      archived: [],
+      kept_active: 1,
+      summary: "Curator scanned 1 playbook(s): 1 kept active, 0 marked stale, 0 archived.",
+    };
+  },
+
+  async guacStatus(host = "127.0.0.1", port = 4822): Promise<GuacDaemonStatus> {
+    if (isTauriRuntime()) return invoke("guac_status", { host, port });
+    return {
+      guacd_host: host,
+      guacd_port: port,
+      reachable: false,
+      protocol_banner: null,
+      active_sessions: 0,
+      tunnel_ws_base: "ws://127.0.0.1:0",
+      message:
+        "Browser preview mode: start `guacd` with `docker compose -f docker/guacamole-sandbox.compose.yml up -d` or click Load Sample .guac Demo.",
+    };
+  },
+
+  async guacConnect(req: GuacConnectRequest): Promise<GuacSessionInfo> {
+    if (isTauriRuntime()) return invoke("guac_connect", { req });
+    throw new Error("Live Guacamole WebSocket tunnel runs inside the Beehaven desktop binary.");
+  },
+
+  async guacRecordingsList(): Promise<GuacRecordingInfo[]> {
+    if (isTauriRuntime()) return invoke("guac_recordings_list");
+    return [];
+  },
+
+  async guacRecordingRead(recordingId: string): Promise<string> {
+    if (isTauriRuntime()) return invoke("guac_recording_read", { recordingId });
+    return this.guacDemoRecording();
+  },
+
+  async guacDemoRecording(): Promise<string> {
+    if (isTauriRuntime()) return invoke("guac_demo_recording");
+    return "4.size,1.0,3.800,3.450;4.rect,1.0,1.0,1.0,3.800,3.450;5.cfill,2.12,1.0,2.15,2.23,2.42,3.255;4.sync,4.1000;";
   },
 
   async subscribe<T>(

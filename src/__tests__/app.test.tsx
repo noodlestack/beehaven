@@ -84,6 +84,25 @@ describe("Beehaven UI & Accessibility Contracts", () => {
       expect(screen.getByText(/Test-Gated Merge Queue/i)).toBeInTheDocument();
     });
 
+    // Navigate to Hermes Self-Improving Memory & Playbooks screen
+    fireEvent.click(screen.getByRole("button", { name: /^Memory$/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Self-Improving Integration Memory & Playbooks/i)
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByText(/FTS5 Trajectory Recall/i).length
+      ).toBeGreaterThan(0);
+    });
+
+    // Navigate to Apache Guacamole Live Sandbox screen
+    fireEvent.click(screen.getByRole("button", { name: /^Sandbox$/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Live Sandboxes & Visual Replay \(Apache Guacamole\)/i)
+      ).toBeInTheDocument();
+    });
+
     // Open Command Palette via Ctrl+K
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     await waitFor(() => {

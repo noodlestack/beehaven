@@ -423,6 +423,197 @@ pub struct ConflictAwarePlan {
 }
 
 // ============================================================================
+// Hermes-Inspired Self-Improving Learning & FTS5 Trajectory Memory (v0.3.0)
+// ============================================================================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum TrajectoryKind {
+    SemanticConflict,
+    TextualConflict,
+    TamperAlert,
+    MergeSuccess,
+    MergeFailure,
+    ConflictResolved,
+    SetupNote,
+}
+
+impl TrajectoryKind {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::SemanticConflict => "SemanticConflict",
+            Self::TextualConflict => "TextualConflict",
+            Self::TamperAlert => "TamperAlert",
+            Self::MergeSuccess => "MergeSuccess",
+            Self::MergeFailure => "MergeFailure",
+            Self::ConflictResolved => "ConflictResolved",
+            Self::SetupNote => "SetupNote",
+        }
+    }
+
+    pub fn from_db(s: &str) -> Self {
+        match s {
+            "SemanticConflict" => Self::SemanticConflict,
+            "TextualConflict" => Self::TextualConflict,
+            "TamperAlert" => Self::TamperAlert,
+            "MergeSuccess" => Self::MergeSuccess,
+            "MergeFailure" => Self::MergeFailure,
+            "ConflictResolved" => Self::ConflictResolved,
+            _ => Self::SetupNote,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TrajectoryRecord {
+    pub id: String,
+    pub repo_path: String,
+    pub kind: TrajectoryKind,
+    pub title: String,
+    pub summary: String,
+    pub branches: Vec<String>,
+    pub files: Vec<String>,
+    pub resolution: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum PlaybookStatus {
+    Active,
+    Stale,
+    Archived,
+}
+
+impl PlaybookStatus {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Active => "Active",
+            Self::Stale => "Stale",
+            Self::Archived => "Archived",
+        }
+    }
+
+    pub fn from_db(s: &str) -> Self {
+        match s {
+            "Stale" => Self::Stale,
+            "Archived" => Self::Archived,
+            _ => Self::Active,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PlaybookRecord {
+    pub repo_path: String,
+    pub slug: String,
+    pub title: String,
+    pub summary: String,
+    pub file_patterns: Vec<String>,
+    pub status: PlaybookStatus,
+    pub hits: i64,
+    pub skill_path: String,
+    pub created_at: String,
+    pub last_used_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RepoMemoryFiles {
+    pub repo_path: String,
+    pub memory_md: String,
+    pub user_md: String,
+    pub memory_bytes: usize,
+    pub user_bytes: usize,
+    pub max_bytes: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CuratorReport {
+    pub scanned: usize,
+    pub marked_stale: Vec<String>,
+    pub archived: Vec<String>,
+    pub kept_active: usize,
+    pub summary: String,
+}
+
+// ============================================================================
+// Apache Guacamole Native Sandbox & Session Replay (v0.3.0)
+// ============================================================================
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub enum GuacProtocol {
+    Vnc,
+    Rdp,
+    Ssh,
+    Kubernetes,
+}
+
+impl GuacProtocol {
+    pub fn as_wire(&self) -> &'static str {
+        match self {
+            Self::Vnc => "vnc",
+            Self::Rdp => "rdp",
+            Self::Ssh => "ssh",
+            Self::Kubernetes => "kubernetes",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GuacDaemonStatus {
+    pub guacd_host: String,
+    pub guacd_port: u16,
+    pub reachable: bool,
+    pub protocol_banner: Option<String>,
+    pub active_sessions: usize,
+    pub tunnel_ws_base: String,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GuacConnectRequest {
+    pub protocol: GuacProtocol,
+    pub hostname: String,
+    pub port: u16,
+    pub username: Option<String>,
+    pub password: Option<String>,
+    pub width: Option<u32>,
+    pub height: Option<u32>,
+    pub guacd_host: Option<String>,
+    pub guacd_port: Option<u16>,
+    pub record_session: bool,
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GuacSessionInfo {
+    pub session_id: String,
+    pub ws_url: String,
+    pub protocol: GuacProtocol,
+    pub target: String,
+    pub recording_path: Option<String>,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct GuacRecordingInfo {
+    pub id: String,
+    pub label: String,
+    pub file_path: String,
+    pub bytes: u64,
+    pub created_at: String,
+}
+
+// ============================================================================
 // Queue, Settings, Events
 // ============================================================================
 

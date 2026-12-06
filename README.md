@@ -1,54 +1,90 @@
-<p align="center">
-  <img src="design/app-icon.svg" width="108" height="108" alt="Beehaven Honeycomb Logo" />
-</p>
+# 🐝 Beehaven
 
-<h1 align="center">Beehaven</h1>
+> **The Self-Improving Verification Layer & Live Sandbox Cockpit for Parallel AI Coding Agents.**
+>
+> Catch *"passes alone, fails together"* semantic conflicts, remember every integration lesson automatically, and watch isolated VNC / RDP / SSH agent sandboxes live — via **CLI**, **9-tool MCP Server**, or **Native Desktop App**.
 
-<p align="center">
-  <strong>The Verification Layer for Parallel AI-Written Code.</strong><br/>
-  <em>Catches changes that pass alone but fail together — via CLI, MCP server, and a native desktop cockpit.</em>
-</p>
-
-<p align="center">
-  <a href="https://github.com/noodlestack/beehaven/releases/latest"><img src="https://img.shields.io/badge/Download-v0.2.0_CLI_%2B_Windows_Installer-FBBF24?style=for-the-badge&logo=windows&logoColor=black" alt="Download Beehaven v0.2.0" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4ADE80?style=for-the-badge" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Rust_Core-CLI_%2B_MCP_%2B_Tauri_2-38BDF8?style=for-the-badge&logo=rust" alt="Rust + MCP + Tauri 2" />
-</p>
+[![CI](https://github.com/noodlestack/beehaven/actions/workflows/ci.yml/badge.svg)](https://github.com/noodlestack/beehaven/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/noodlestack/beehaven?color=f59e0b&label=latest)](https://github.com/noodlestack/beehaven/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
 
 ---
 
-![Beehaven Cockpit Screenshot](docs/assets/beehaven-cockpit.png)
+## Why Beehaven?
 
-## The Problem Nobody Talks About: “Passes Alone, Fails Together”
+Running 4 AI coding agents in parallel creates **three painful problems** that ordinary worktree managers ignore:
 
-Running multiple AI coding agents in parallel worktrees is easy now—**Conductor**, **Emdash**, **Claude Code `--worktree`**, and others all let you spin up parallel sessions.
+1. **The Silent Merge Trap:** Agent A edits `pricing.rs`. Agent B edits `tax.rs`. Git merges them with **zero textual conflicts**. Both branches pass tests alone — **and `main` still breaks when combined.**
+2. **Agent Amnesia:** Every new task forgets yesterday's semantic conflict, flaky setup quirk, or test-tampering incident, forcing you to explain the same repo rules over and over.
+3. **Blind Sandboxes:** When an AI agent runs in a Docker container, remote Linux box, or headed browser, a raw terminal isn't enough — and standing up a full Java/Tomcat remote desktop stack is overkill.
 
-**The hard part starts when five agents finish at once:**
-1. **Silent Semantic Collisions:** Agent A refactors a function signature and updates its tests (✔ passes alone). Agent B adds a new caller using the old signature in a different file (✔ passes alone). `git merge` succeeds with **zero textual conflicts** — and **`main` breaks immediately**.
-2. **Sneaky Test Tampering:** An agent under pressure adds `#[ignore]`, `.skip()`, or `assert!(true)` so its tests turn green.
-3. **Blind Merge Chaos:** Rebasing five branches by hand and re-running tests after every merge eats the entire time savings of running agents in parallel.
+**Beehaven `v0.3.0` solves all three in one local-first Rust binary (zero telemetry, zero cloud lock-in, zero Java):**
 
-**Beehaven solves the integration problem.** Use it as a **standalone CLI**, plug it into **Claude Code / Cursor / Antigravity / Codex as an MCP server**, or run the **native Tauri 2 desktop cockpit** on top.
+```mermaid
+flowchart LR
+    UI["Beehaven Desktop Cockpit (Tauri 2 + React)"]
+    CLI["beehaven-cli + 9-Tool MCP Server"]
+    CORE["beehaven-core (Rust)"]
+    VER["1. Verified Integration Engine\n(Speculative Merge · Tamper Guard · Resolver · Queue)"]
+    MEM["2. Hermes Self-Improving Loop\n(SQLite FTS5 Recall · MEMORY.md · SKILL.md · Curator)"]
+    GUAC["3. Native Apache Guacamole Tunnel\n(Rust WS + CSPRNG Token -> guacd :4822 -> .guac Replay)"]
+
+    UI --> CORE
+    CLI --> CORE
+    CORE --> VER
+    CORE --> MEM
+    CORE --> GUAC
+```
 
 ---
 
-## Five Core Capabilities (In Plain English)
+## What Makes Beehaven Different
 
-| Capability | What Beehaven Does | Why It Matters |
-| :--- | :--- | :--- |
-| **1. Speculative Semantic Merge Testing (`verify`)** | Uses `git merge-tree --write-tree -z` + `git commit-tree` to build real speculative merge commits in clean scratch worktrees, runs tests at base, each branch, and each combined pair (cached by commit SHA), and preflights the full merge order. | Catches **“Passes Alone, Fails Together”** bugs *before* anything touches `main`, while subtracting pre-existing base failures. |
-| **2. Test-Tampering & Scope Guard (`guard`)** | Audits every branch diff for deleted test files, added `#[ignore]` / `.skip()` / `xit()` / `@pytest.mark.skip`, tautological assertions (`assert!(true)`), dropped assertion counts, and out-of-scope file edits. | Stops AI agents from gaming your test suite to fake a green build. |
-| **3. Abstaining Conflict Resolver (`resolve`)** | Materializes conflicts in an isolated scratch worktree with base + both diffs as context, invokes your own headless agent CLI, and **abstains cleanly** unless zero conflict markers remain, diff size is bounded, Tamper Guard is clean, and all tests pass. | Never forces a broken resolution — every accepted output is a verified, reviewable `.patch` proposal. |
-| **4. Conflict-Aware Task Planner (`plan`)** | Analyzes predicted file footprints across upcoming tasks and schedules colliding tasks into conflict-free parallel waves before agents start writing code. | Prevents avoidable merge collisions before burning tokens. |
-| **5. Test-Gated Merge Queue & Cockpit** | Rebases approved branches one by one (saving `refs/beehaven/backup/...` first), auto-retries if `main` advances mid-test, runs tests in a clean worktree with `.worktreeinclude` + shared `CARGO_TARGET_DIR`, and fast-forwards only when green. | Works standalone in the native desktop app (~4 MB installer) or alongside any existing agent workflow. |
+| Capability | Plain Git Worktrees | Generic Agent Cockpits | **Beehaven `v0.3.0`** |
+| :--- | :---: | :---: | :---: |
+| Parallel isolated worktrees + PTY terminals | Manual | Yes | **Yes** (survives UI reloads + `.worktreeinclude`) |
+| Pairwise textual conflict forecast (`merge-tree`) | No | Rare | **Yes** (zero working-tree mutation) |
+| **Speculative Semantic Merge Testing** (*passes alone, fails together*) | No | No | **Yes** (`commit-tree` + SHA-cached scratch tests + PR Markdown) |
+| **Test-Tampering & Scope Guard** (deleted/skipped tests, `assert!(true)`) | No | No | **Yes** (blocks weakened tests automatically) |
+| **Abstaining Conflict Resolver** (4 strict gates) | No | No | **Yes** (proposes only when verified; abstains cleanly otherwise) |
+| **Hermes-Style Self-Improving Memory & `SKILL.md` Playbooks** | No | No | **Yes** (SQLite FTS5 recall + bounded `MEMORY.md` + Curator) |
+| **Apache Guacamole Live Sandboxes & `.guac` Visual Replay** | No | No | **Yes** (zero-Java Rust WebSocket tunnel to `guacd`, VNC/RDP/SSH/K8s) |
+| **Standalone CLI + 9-Tool MCP Server** | No | Rare | **Yes** (works inside Claude Code, Hermes Agent, Codex, Gemini CLI, Cursor) |
 
 ---
 
-## Quickstart: CLI, MCP Server, or Desktop App
+## 30-Second Quickstarts
 
-### 1. Plug Beehaven into Any Agent via MCP (`beehaven-cli mcp`)
+### 1. Desktop App (Windows x64 — Ready to Install)
+Download **`Beehaven_0.3.0_x64-setup.exe`** (or `.msi`) from the **[Latest Release](https://github.com/noodlestack/beehaven/releases/latest)**, launch Beehaven, and click **`✓ Create Practice Sandbox`** to test-drive parallel worktrees, speculative semantic verification, Hermes FTS5 memory, and the built-in Apache Guacamole `.guac` demo player in 10 seconds — **without touching any of your real repos**.
 
-Add Beehaven to **Claude Code**, **Cursor**, **Antigravity**, or **Codex** so your agents can verify branches, guard against test tampering, and plan conflict-free waves directly:
+### 2. Standalone CLI (`beehaven-cli`)
+Download `beehaven-cli-windows-x64.exe` (or build from source with `cargo build --release -p beehaven-cli`):
+
+```bash
+# 1. Catch "passes alone, fails together" semantic conflicts + generate PR Markdown
+beehaven-cli verify . feat/discount feat/tax --test-cmd "cargo test" --format markdown
+
+# 2. Catch deleted tests, #[ignore], .skip(), or tautological assertions
+beehaven-cli guard . feat/login --base main
+
+# 3. Attempt conflict resolution in a scratch worktree (abstains if tests or guard fail)
+beehaven-cli resolve . feat/a feat/b --test-cmd "cargo test" --agent-cmd "claude -p"
+
+# 4. Schedule parallel tasks into conflict-free waves before spawning agents
+beehaven-cli plan --tasks-json '[{"id":"t1","title":"Auth","predicted_files":["src/auth.rs"]},{"id":"t2","title":"UI","predicted_files":["src/ui.tsx"]}]'
+
+# 5. Hermes-style FTS5 incident recall & SKILL.md playbook management
+beehaven-cli recall "pricing tax"
+beehaven-cli playbooks list .
+beehaven-cli playbooks curate .
+
+# 6. Probe your local or remote Apache Guacamole daemon (guacd)
+beehaven-cli guac-check --host 127.0.0.1 --port 4822
+```
+
+### 3. 9-Tool MCP Server (Claude Code, Hermes Agent, Codex, Gemini CLI, Cursor)
+Add Beehaven to any MCP client config:
 
 ```json
 {
@@ -61,66 +97,63 @@ Add Beehaven to **Claude Code**, **Cursor**, **Antigravity**, or **Codex** so yo
 }
 ```
 
-Exposes 5 MCP tools: `beehaven_forecast`, `beehaven_verify`, `beehaven_guard`, `beehaven_resolve`, and `beehaven_plan`.
+Exposed MCP tools:
+- **Verification Engine:** `beehaven_forecast`, `beehaven_verify`, `beehaven_guard`, `beehaven_resolve`, `beehaven_plan`
+- **Hermes Learning Loop:** `beehaven_recall`, `beehaven_playbook_list`, `beehaven_playbook_distill`
+- **Apache Guacamole Sandbox:** `beehaven_guac_status`
 
-### 2. Run From Your Terminal or CI (`beehaven-cli`)
+### 4. Live Visual Sandboxes via Apache Guacamole (Zero Java / Zero Tomcat)
+Beehaven's Rust backend speaks the official Apache Guacamole wire protocol (`LEN.VAL,LEN.VAL;`) directly to **`guacd`** (`apache/guacamole-server`) over TCP `4822` and bridges it over a **localhost-only, 256-bit CSPRNG-authenticated WebSocket** to `guacamole-common-js`:
 
 ```bash
-# Forecast pairwise textual conflicts across active branches (JSON)
-beehaven-cli forecast . feat/auth feat/checkout feat/docs
+# Start official Apache guacd + an optional isolated VNC desktop sandbox in 1 command:
+docker compose -f docker/guacamole-sandbox.compose.yml --profile sandbox up -d
 
-# Run Speculative Semantic Merge Testing + Tamper Guard + Full-Queue Preflight (PR-ready Markdown!)
-beehaven-cli verify . feat/auth feat/checkout feat/docs \
-  --base main \
-  --test-cmd "pnpm test" \
-  --setup-cmd "pnpm install --frozen-lockfile" \
-  --format markdown
-
-# Check a branch for skipped/weakened/deleted tests
-beehaven-cli guard . feat/auth --base main --allow src/auth/
-
-# Attempt a verified, abstaining conflict resolution proposal using your own CLI
-beehaven-cli resolve . feat/auth feat/checkout --test-cmd "pnpm test" --agent-cmd "claude -p 'Resolve conflicts using .beehaven-conflict-context.md'"
+# Or use the zero-dependency Python companion CLI:
+python scripts/guac_sandbox_ctl.py up --with-vnc
+python scripts/guac_sandbox_ctl.py probe
 ```
 
-### 3. Install the Native Desktop Cockpit (Windows x64)
-
-1. Download **`Beehaven_0.2.0_x64-setup.exe`** (or `.msi` / `beehaven-cli.exe`) from **[Beehaven Releases](https://github.com/noodlestack/beehaven/releases/latest)**.
-2. Make sure **Git 2.38+** is installed (`git --version`).
-3. Open **Beehaven** and click **`✓ Create Practice Sandbox`** to spin up a real 4-branch local Git repo in 1 click, or **`Open repo…`** to connect your own project.
+Then open **Sandbox** in Beehaven, connect to `VNC` (`127.0.0.1:5900`), enable **Record `.guac` replay**, or click **`▶ Load Sample .guac Demo`** to preview visual session playback immediately without Docker.
 
 ---
 
-## Hardened Security & Reliability Guarantees
+## How the Self-Improving Loop Works (Inspired by `NousResearch/hermes-agent`)
 
-- **Strict Git Subcommand & Flag Guard:** Blocks `git clean`, `git reset --hard`, `git push --force`, `git config`, `git rebase --exec`/`-x`, `git diff --output`/`--ext-diff`, `git checkout -f`/`-m`, and leading-dash ref injection (`validate_ref_name`).
-- **Pre-Rebase Backup Refs + `.patch` Snapshots:** Saves `refs/beehaven/backup/<task>/<timestamp>` before every rebase and full tracked+untracked `.patch` backups before any discard.
-- **Per-Task 256-Bit CSPRNG Hook Tokens:** Each agent gets its own OS-random token passed via environment variable (never plaintext CLI args), behind a 4 KiB / 2 s capped local listener.
-- **Scrubbed Test Environments & Full Process-Tree Kill:** Sensitive host secrets are scrubbed before test runs, non-UTF-8 byte streams never stall the runner, and timeouts kill the entire grandchild process tree.
-- **Zero Accounts, Zero Telemetry:** 100% local. All LLM calls use your own local agent CLI or API key.
+Every time Beehaven detects a semantic conflict, catches test tampering, or resolves a merge hazard, it feeds a **4-layer closed learning loop**:
+
+1. **Bounded Repo & Operator Memory (`.beehaven/MEMORY.md` & `USER.md`):** Human-readable, git-friendly Markdown capped at 16 KiB per file and updated via surgical appends.
+2. **SQLite FTS5 Trajectory Index:** Full-text ranked recall across past semantic conflicts, tamper findings, and merge resolutions (`beehaven_recall` / **Memory** screen).
+3. **Auto-Distilled `SKILL.md` Playbooks (`agentskills.io` format):** Reusable procedural guides under `.beehaven/skills/<slug>/SKILL.md` matched via progressive disclosure so prompts stay lean.
+4. **Curator Lifecycle:** Tracks playbook hit telemetry and transitions unused playbooks `Active -> Stale -> .archive/` automatically so knowledge never rots.
 
 ---
 
-## Build & Test From Source
+## Security & Safety Guarantees
+
+- **Strict Git Allowlist:** Every git mutation goes through the validated CLI allowlist (`crates/beehaven-core/src/git/safety.rs`). `git clean`, `git reset --hard`, and force pushes are blocked; dangerous flags on allowlisted commands (`rebase --exec`, `diff --output`, `checkout -f`) and leading-dash ref injection are rejected.
+- **Pre-Rebase Backup Refs:** Every merge-queue rebase writes `refs/beehaven/backup/<task>/<timestamp>` first, with RAII stuck-state recovery and moved-base auto-retry.
+- **CSPRNG Per-Session Tokens:** Both the agent hook listener and the Apache Guacamole WebSocket tunnel use **256-bit OS CSPRNG tokens** (`getrandom`) verified in constant time over `127.0.0.1` only.
+- **Accessible by Design:** WCAG AA contrast enforced in CI (`pnpm contrast`), keyboard-first (`Ctrl+K` Command Palette), and status is never color alone (always shape + text label).
+
+---
+
+## Build from Source
+
+Prerequisites: **Rust 1.90+**, **Node.js 22+**, **pnpm 10+**, **Git 2.38+**.
 
 ```bash
-git clone https://github.com/noodlestack/beehaven.git
-cd beehaven
-
 pnpm install
 pnpm contrast && pnpm lint && pnpm typecheck && pnpm test
-
-# Run all 40+ workspace unit, integration, security, and seeded semantic-conflict benchmark tests
+cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-
-# Build standalone CLI + MCP server
 cargo build --release -p beehaven-cli
-
-# Build native desktop installers
-pnpm tauri build
+cargo tauri build
 ```
+
+---
 
 ## License
 
-MIT © [noodlestack](https://github.com/noodlestack)
+MIT — see [LICENSE](LICENSE). Built by **noodlestack**.

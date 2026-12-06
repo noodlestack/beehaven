@@ -4,11 +4,22 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use beehaven_core::git::conflict::{forecast_pair, MergeTreeOutcome};
+use beehaven_core::guac::probe_guacd;
+use beehaven_core::learning::{distill_playbook, run_curator};
 use beehaven_core::models::PlannedTaskInput;
 use beehaven_core::planner::plan_conflict_aware_waves;
 use beehaven_core::resolver::{resolve_conflict_proposal, ResolveOptions};
+use beehaven_core::store::Store;
 use beehaven_core::tamper::check_branch_tampering;
 use beehaven_core::verify::{render_verify_markdown, verify_branches, VerifyOptions};
+
+fn open_cli_store() -> Option<Store> {
+    let base = std::env::var_os("BEEHAVEN_DATA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("beehaven-cli-data"));
+    let _ = std::fs::create_dir_all(&base);
+    Store::open(&base.join("beehaven.sqlite3")).ok()
+}
 
 fn print_usage() {
     eprintln!(
@@ -19,7 +30,10 @@ fn print_usage() {
            beehaven-cli guard    <repo> <branch> [--base main] [--allow <prefix>]\n\
            beehaven-cli resolve  <repo> <branchA> <branchB> --test-cmd <cmd> [--base main] [--agent-cmd <cmd>] [--max-diff-lines 500]\n\
            beehaven-cli plan     --tasks-json '<json-array>'\n\
-           beehaven-cli mcp      (starts stdio JSON-RPC 2.0 MCP server)\n",
+           beehaven-cli recall   <query> [--repo <path>] [--limit 10]\n\
+           beehaven-cli playbooks <list|distill|curate> <repo> [...]\n\
+           beehaven-cli guac-check [--host 127.0.0.1] [--port 4822]\n\
+           beehaven-cli mcp      (starts stdio JSON-RPC 2.0 MCP server — 9 tools)\n",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -50,6 +64,9 @@ async fn main() -> ExitCode {
         "guard" => cmd_guard(&args[1..]),
         "resolve" => cmd_resolve(&args[1..]).await,
         "plan" => cmd_plan(&args[1..]),
+        "recall" => cmd_recall(&args[1..]),
+        "playbooks" => cmd_playbooks(&args[1..]),
+        "guac-check" => cmd_guac_check(&args[1..]).await,
         other => {
             eprintln!("Unknown subcommand: '{other}'");
             print_usage();
@@ -353,5 +370,161 @@ fn cmd_plan(args: &[String]) -> ExitCode {
             eprintln!("Invalid JSON: {e}");
             ExitCode::from(2)
         }
+    }
+}
+
+fn cmd_recall(args: &[String]) -> ExitCode {
+    let mut query = String::new();
+    let mut repo: Option<String> = None;
+    let mut limit: usize = 10;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--repo" if i + 1 < args.len() => {
+                repo = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--limit" if i + 1 < args.len() => {
+                limit = args[i + 1].parse().unwrap_or(10);
+                i += 2;
+            }
+            other if query.is_empty() && !other.starts_with("--") => {
+                query = other.to_string();
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+
+    let Some(store) = open_cli_store() else {
+        eprintln!("Failed to open Beehaven trajectory store.");
+        return ExitCode::from(1);
+    };
+    match store.search_trajectories(repo.as_deref(), &query, limit) {
+        Ok(hits) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&hits).unwrap_or_else(|_| "[]".into())
+            );
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("Recall error: {e}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn cmd_playbooks(args: &[String]) -> ExitCode {
+    if args.len() < 2 {
+        eprintln!("Usage: beehaven-cli playbooks <list|distill|curate> <repo> [...]");
+        return ExitCode::from(2);
+    }
+    let action = args[0].as_str();
+    let repo = PathBuf::from(&args[1]);
+    let Some(store) = open_cli_store() else {
+        eprintln!("Failed to open Beehaven playbook store.");
+        return ExitCode::from(1);
+    };
+
+    match action {
+        "list" => match store.list_playbooks(Some(&repo.to_string_lossy()), false) {
+            Ok(pbs) => {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pbs).unwrap_or_else(|_| "[]".into())
+                );
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("Playbooks list error: {e}");
+                ExitCode::from(1)
+            }
+        },
+        "distill" => {
+            let mut title = String::new();
+            let mut summary = String::new();
+            let mut steps = String::new();
+            let mut patterns = Vec::new();
+            let mut i = 2;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--title" if i + 1 < args.len() => {
+                        title = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--summary" if i + 1 < args.len() => {
+                        summary = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--steps" if i + 1 < args.len() => {
+                        steps = args[i + 1].clone();
+                        i += 2;
+                    }
+                    "--pattern" if i + 1 < args.len() => {
+                        patterns.push(args[i + 1].clone());
+                        i += 2;
+                    }
+                    _ => i += 1,
+                }
+            }
+            if title.is_empty() || steps.is_empty() {
+                eprintln!("Usage: beehaven-cli playbooks distill <repo> --title <t> --summary <s> --steps <md>");
+                return ExitCode::from(2);
+            }
+            match distill_playbook(&store, &repo, &title, &summary, patterns, &steps) {
+                Ok(pb) => {
+                    println!("{}", serde_json::to_string_pretty(&pb).unwrap_or_default());
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("Distill error: {e}");
+                    ExitCode::from(1)
+                }
+            }
+        }
+        "curate" => match run_curator(&store, &repo, 1) {
+            Ok(rep) => {
+                println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("Curator error: {e}");
+                ExitCode::from(1)
+            }
+        },
+        other => {
+            eprintln!("Unknown playbooks action: '{other}'");
+            ExitCode::from(2)
+        }
+    }
+}
+
+async fn cmd_guac_check(args: &[String]) -> ExitCode {
+    let mut host = "127.0.0.1".to_string();
+    let mut port: u16 = 4822;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--host" if i + 1 < args.len() => {
+                host = args[i + 1].clone();
+                i += 2;
+            }
+            "--port" if i + 1 < args.len() => {
+                port = args[i + 1].parse().unwrap_or(4822);
+                i += 2;
+            }
+            _ => i += 1,
+        }
+    }
+    let status = probe_guacd(&host, port, 0, String::new()).await;
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&status).unwrap_or_default()
+    );
+    if status.reachable {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::from(1)
     }
 }

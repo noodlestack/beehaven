@@ -1,24 +1,26 @@
-# Beehaven v0.2.0 — Verified Integration Engine Release Notes
+# Beehaven v0.3.0 — Self-Improving Memory & Live Apache Guacamole Sandboxes
 
 **Release Date:** December 6, 2026  
 **Repository:** `https://github.com/noodlestack/beehaven`  
-**Tag:** `v0.2.0`
+**Tag:** `v0.3.0`
 
-## Major Pivot: Verified Integration Engine (`beehaven-core` + CLI + MCP Server)
+## Highlights
 
-Beehaven `v0.2.0` extracts the entire Rust core into a standalone workspace crate (`crates/beehaven-core`), ships a standalone **`beehaven-cli` + stdio MCP server** (`crates/beehaven-cli`), and keeps the Tauri 2 desktop cockpit as a thin layer on top:
+### 1. Hermes-Inspired Self-Improving Integration Loop (`crates/beehaven-core/src/learning/`)
+Adapted from `NousResearch/hermes-agent`'s closed learning loop for parallel AI code integration:
+- **SQLite Migration `v2 -> v3` with FTS5:** Full-text ranked trajectory index (`trajectories_fts`) capturing semantic conflicts, textual conflicts, tamper alerts, and merge lessons with **zero new Rust dependencies**.
+- **Bounded Human-Readable Memory:** `.beehaven/MEMORY.md` (repo quirks) & `.beehaven/USER.md` (operator rules) capped at 16 KiB with surgical edits.
+- **Auto-Distilled `agentskills.io` `SKILL.md` Playbooks:** Automatically created or surgically patched from `VerifyReport` semantic conflicts (or via UI/CLI/MCP) with progressive-disclosure file matching.
+- **Background Curator Loop:** Transitions unused playbooks cleanly through `Active -> Stale -> Archived` (moving files to `.beehaven/skills/.archive/<slug>/` without deleting recoverable user data).
+- **New `Memory` UI Screen:** Instant FTS5 trajectory search, playbook inspector, `+ Distill Playbook` modal, `✦ Run Curator`, and live `MEMORY.md` / `USER.md` editors.
 
-- **Speculative Semantic Merge Testing (`beehaven-cli verify` / `beehaven_verify` MCP / Desktop UI):** Builds real speculative merge commits with `git merge-tree --write-tree -z` + `git commit-tree`, tests base + branches + combined pairs in clean scratch worktrees (cached by commit SHA in SQLite), subtracts pre-existing base failures, catches **"Passes Alone, Fails Together"** semantic conflicts, preflights the entire merge order, and outputs JSON or PR-comment Markdown.
-- **Test-Tampering & Scope Guard (`beehaven-cli guard` / `beehaven_guard` MCP):** Flags deleted test files, added `#[ignore]` / `.skip()` / `xit()` / `@pytest.mark.skip`, tautological assertions (`assert!(true)`), reduced assertion counts, and out-of-scope edits.
-- **Abstaining Conflict Resolver (`beehaven-cli resolve` / `beehaven_resolve` MCP):** Materializes conflicts in a scratch worktree with rich context, invokes the user's own headless agent CLI, and **abstains cleanly** unless zero conflict markers remain, diff size stays bounded, Tamper Guard is clean, and tests pass.
-- **Conflict-Aware Task Planner (`beehaven-cli plan` / `beehaven_plan` MCP):** Groups planned tasks with predicted file footprints into conflict-free parallel execution waves.
-- **Seeded Synthetic Semantic Conflict Benchmark:** Automated integration test (`crates/beehaven-core/tests/semantic_benchmark.rs`) validating semantic conflict detection, 0% false positives on clean pairs, and resolver abstention vs proposal.
+### 2. Native Rust Apache Guacamole Live Sandboxes & `.guac` Replay (`crates/beehaven-core/src/guac/`)
+Zero-Java, zero-Tomcat integration with `apache/guacamole-server` (`guacd`) and `guacamole-common-js`:
+- **Pure-Rust Guacamole Wire Protocol Codec:** Encodes and parses Apache Guacamole's length-prefixed UTF-8 instruction format (`LEN.VAL,LEN.VAL;`: `select`, `args`, `size`, `audio`, `video`, `image`, `connect`, `ready`, `disconnect`).
+- **CSPRNG-Authenticated Localhost WebSocket Tunnel (`tokio-tungstenite`):** Single-use 256-bit OS CSPRNG tokens (60 s TTL, constant-time verified) over `127.0.0.1`, supporting `VNC`, `RDP`, `SSH`, and `Kubernetes` targets.
+- **`.guac` Session Recording & Visual Playback:** Tees incoming Guacamole frames to `.guac` files per session and plays them back with play/pause/restart controls via `Guacamole.SessionRecording` — including a built-in **`▶ Load Sample .guac Demo`** player that works immediately without Docker.
+- **1-Command Docker & Python Companion Kit:** `docker/guacamole-sandbox.compose.yml` (`guacamole/guacd` + optional VNC sandbox) and zero-dependency `scripts/guac_sandbox_ctl.py` (`probe`, `up`, `down`, `status`).
 
-## Correctness, Security & Product Hardening (Full Audit Fix Sweep)
-
-- **Queue Stuck-State Fix (RAII Guard):** `QueueRunningGuard` guarantees `running = false` and task rollback on every error or early return.
-- **Pre-Rebase Backup Refs:** Writes `refs/beehaven/backup/<task>/<timestamp>` via `git update-ref` before every rebase.
-- **Moved Base Branch Auto-Retry:** Automatically re-rebases and re-tests up to 2 times if `main` advances during tests, with accurate diagnostics.
-- **Non-UTF-8 & Process-Tree Test Runner:** Raw byte-stream reader (immune to invalid UTF-8 stalls), 4 MiB disk log cap, 16 KiB RAM preview, and full grandchild process-tree termination on configurable per-repo timeouts.
-- **Hardened Git Safety & Hook Listener:** Blocks `rebase --exec`/`-x`, `diff --output`/`--ext-diff`, `checkout -f`/`-m`, removes general `config`, enforces `validate_ref_name`, issues per-task 256-bit OS CSPRNG tokens via env var (not CLI args), caps hook reads at 4 KiB / 2 s, and scrubs sensitive host env vars.
-- **Worktree Setup, Multi-Agent Adapters & Migrations:** `.worktreeinclude` file copying, per-repo `setup_command` + shared `CARGO_TARGET_DIR` + `BEEHAVEN_PORT_OFFSET`, opt-in non-force `branch_safe_push`, Codex/Gemini/OpenCode + `agents.json` config adapters, `PRAGMA user_version` SQLite migrations, mutex poison recovery, modular `src-tauri/src/commands/`, and automated cross-platform CI + release workflows.
+### 3. Expanded CLI & 9-Tool MCP Server (`crates/beehaven-cli/`)
+- New CLI commands: `beehaven-cli recall`, `beehaven-cli playbooks <list|distill|curate>`, `beehaven-cli guac-check`.
+- Expanded stdio JSON-RPC 2.0 MCP server from 5 to **9 tools** (`beehaven_forecast`, `beehaven_verify`, `beehaven_guard`, `beehaven_resolve`, `beehaven_plan`, `beehaven_recall`, `beehaven_playbook_list`, `beehaven_playbook_distill`, `beehaven_guac_status`).

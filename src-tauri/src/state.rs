@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use beehaven_core::agents::{get_adapter_with_dir, HookTokenRegistry};
 use beehaven_core::error::{AppError, AppErrorPayload};
+use beehaven_core::guac::GuacTunnelManager;
 use beehaven_core::models::{SessionRecord, Task, TaskState, TaskStatePayload};
 use beehaven_core::queue::MergeQueueController;
 use beehaven_core::session::{SessionCallbackEvent, SessionManager};
@@ -25,6 +26,8 @@ pub struct AppCore {
     pub data_dir: PathBuf,
     pub logs_dir: PathBuf,
     pub backups_dir: PathBuf,
+    pub recordings_dir: PathBuf,
+    pub guac: Option<GuacTunnelManager>,
     pub hook_port: u16,
     pub hook_tokens: HookTokenRegistry,
     pub pty_event_tx: mpsc::UnboundedSender<SessionCallbackEvent>,

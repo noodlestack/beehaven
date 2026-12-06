@@ -188,9 +188,15 @@ pub async fn verify_speculative(
         logs_dir: state.logs_dir.clone(),
     };
 
-    verify_branches(Path::new(&repo.path), &branches, &opts, Some(&state.store))
+    let report = verify_branches(Path::new(&repo.path), &branches, &opts, Some(&state.store))
         .await
-        .map_err(map_err)
+        .map_err(map_err)?;
+    let _ = beehaven_core::learning::learn_from_verify_report(
+        &state.store,
+        Path::new(&repo.path),
+        &report,
+    );
+    Ok(report)
 }
 
 #[tauri::command]

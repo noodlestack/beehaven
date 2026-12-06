@@ -1,0 +1,28 @@
+# Beehaven v0.3.0 — Optional Local Apache Guacamole (`guacd`) + Isolated Sandbox Stack
+#
+# Start in 1 command:
+#   docker compose -f docker/guacamole-sandbox.compose.yml up -d
+#
+# Beehaven's native Rust WebSocket tunnel connects directly to `guacd` on 127.0.0.1:4822
+# (NO Java, NO Tomcat, NO PostgreSQL required!).
+
+services:
+  guacd:
+    image: guacamole/guacd:latest
+    container_name: beehaven-guacd
+    ports:
+      - "127.0.0.1:4822:4822"
+    restart: unless-stopped
+
+  # Optional isolated browser/desktop VNC sandbox for AI coding & UI verification agents
+  # Connect from Beehaven Live Sandbox -> Protocol: VNC, Host: host.docker.internal (or sandbox-vnc), Port: 5900
+  sandbox-vnc:
+    image: dorowu/ubuntu-desktop-lxde-vnc:latest
+    container_name: beehaven-sandbox-vnc
+    profiles: ["sandbox"]
+    ports:
+      - "127.0.0.1:5900:5900"
+    environment:
+      - RESOLUTION=1280x800
+    shm_size: "512m"
+    restart: unless-stopped

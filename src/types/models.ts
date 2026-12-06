@@ -284,3 +284,103 @@ export interface TestsProgressPayload {
   task_id: string;
   chunk: string;
 }
+
+// ---- Hermes-Inspired Learning & FTS5 Memory (v0.3.0) ----
+
+export type TrajectoryKind =
+  | "SemanticConflict"
+  | "TextualConflict"
+  | "TamperAlert"
+  | "MergeSuccess"
+  | "MergeFailure"
+  | "ConflictResolved"
+  | "SetupNote";
+
+export interface TrajectoryRecord {
+  id: string;
+  repo_path: string;
+  kind: TrajectoryKind;
+  title: string;
+  summary: string;
+  branches: string[];
+  files: string[];
+  resolution: string;
+  created_at: string;
+}
+
+export type PlaybookStatus = "Active" | "Stale" | "Archived";
+
+export interface PlaybookRecord {
+  repo_path: string;
+  slug: string;
+  title: string;
+  summary: string;
+  file_patterns: string[];
+  status: PlaybookStatus;
+  hits: number;
+  skill_path: string;
+  created_at: string;
+  last_used_at: string;
+}
+
+export interface RepoMemoryFiles {
+  repo_path: string;
+  memory_md: string;
+  user_md: string;
+  memory_bytes: number;
+  user_bytes: number;
+  max_bytes: number;
+}
+
+export interface CuratorReport {
+  scanned: number;
+  marked_stale: string[];
+  archived: string[];
+  kept_active: number;
+  summary: string;
+}
+
+// ---- Apache Guacamole Live Sandbox & Replay (v0.3.0) ----
+
+export type GuacProtocol = "Vnc" | "Rdp" | "Ssh" | "Kubernetes";
+
+export interface GuacDaemonStatus {
+  guacd_host: string;
+  guacd_port: number;
+  reachable: boolean;
+  protocol_banner: string | null;
+  active_sessions: number;
+  tunnel_ws_base: string;
+  message: string;
+}
+
+export interface GuacConnectRequest {
+  protocol: GuacProtocol;
+  hostname: string;
+  port: number;
+  username: string | null;
+  password: string | null;
+  width: number | null;
+  height: number | null;
+  guacd_host: string | null;
+  guacd_port: number | null;
+  record_session: boolean;
+  label: string | null;
+}
+
+export interface GuacSessionInfo {
+  session_id: string;
+  ws_url: string;
+  protocol: GuacProtocol;
+  target: string;
+  recording_path: string | null;
+  created_at: string;
+}
+
+export interface GuacRecordingInfo {
+  id: string;
+  label: string;
+  file_path: string;
+  bytes: number;
+  created_at: string;
+}

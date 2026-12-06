@@ -23,6 +23,9 @@ importers:
       '@xterm/xterm':
         specifier: ^5.5.0
         version: 5.5.0
+      guacamole-common-js:
+        specifier: ^1.6.0
+        version: 1.6.0
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -1221,6 +1224,9 @@ packages:
 
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
+
+  guacamole-common-js@1.6.0:
+    resolution: {integrity: sha512-71IbzKBV++9mONkpZuQyf3tpMKF/Y1DEeQ3IF8zeVE9ylFCl+N6HPm7+uTYaN4rtp32QtVRk8RYyhYgeMajyuw==}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -2859,6 +2865,8 @@ snapshots:
   globals@14.0.0: {}
 
   graceful-fs@4.2.12: {}
+
+  guacamole-common-js@1.6.0: {}
 
   has-flag@4.0.0: {}
 

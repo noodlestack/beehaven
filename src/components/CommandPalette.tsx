@@ -59,6 +59,16 @@ export function CommandPalette() {
         action: () => setActiveScreen("queue"),
       },
       {
+        id: "screen-learning",
+        label: "Go to Self-Improving Memory & Playbooks",
+        action: () => setActiveScreen("learning"),
+      },
+      {
+        id: "screen-sandbox",
+        label: "Go to Live Sandboxes & Replay (Apache Guacamole)",
+        action: () => setActiveScreen("sandbox"),
+      },
+      {
         id: "screen-settings",
         label: "Go to Settings & Diagnostics",
         shortcut: "Alt+4",

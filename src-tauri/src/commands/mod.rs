@@ -1,3 +1,5 @@
+pub mod guac;
+pub mod learning;
 pub mod queue;
 pub mod repo;
 pub mod review;

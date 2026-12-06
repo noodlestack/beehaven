@@ -7,6 +7,7 @@ use beehaven_core::agents::{
     get_adapter_with_dir, start_hook_listener, AgentSignal, HookMessage, HookTokenRegistry,
 };
 use beehaven_core::diagnostics::init_logging;
+use beehaven_core::guac::GuacTunnelManager;
 use beehaven_core::models::{SessionOutputPayload, TaskState, TaskStatePayload};
 use beehaven_core::queue::MergeQueueController;
 use beehaven_core::session::{SessionCallbackEvent, SessionManager};
@@ -28,8 +29,10 @@ pub fn run() {
             std::fs::create_dir_all(&data_dir)?;
             let logs_dir = data_dir.join("logs");
             let backups_dir = data_dir.join("backups");
+            let recordings_dir = data_dir.join("recordings");
             std::fs::create_dir_all(&logs_dir)?;
             std::fs::create_dir_all(&backups_dir)?;
+            std::fs::create_dir_all(&recordings_dir)?;
 
             let log_guard = init_logging(&logs_dir);
             let db_path = data_dir.join("beehaven.sqlite3");
@@ -70,6 +73,7 @@ pub fn run() {
             let (pty_tx, mut pty_rx) = mpsc::unbounded_channel::<SessionCallbackEvent>();
             let sessions = SessionManager::new(logs_dir.clone());
             let queue = MergeQueueController::new();
+            let guac = tauri::async_runtime::block_on(GuacTunnelManager::start()).ok();
 
             let core = Arc::new(AppCore {
                 store: store.clone(),
@@ -78,6 +82,8 @@ pub fn run() {
                 data_dir,
                 logs_dir,
                 backups_dir,
+                recordings_dir,
+                guac,
                 hook_port,
                 hook_tokens,
                 pty_event_tx: pty_tx,
@@ -263,6 +269,18 @@ pub fn run() {
             commands::settings::settings_save,
             commands::settings::events_list,
             commands::settings::diagnostics_export,
+            commands::learning::memory_get,
+            commands::learning::memory_save,
+            commands::learning::trajectories_search,
+            commands::learning::playbooks_list,
+            commands::learning::playbook_distill,
+            commands::learning::playbook_read,
+            commands::learning::curator_run,
+            commands::guac::guac_status,
+            commands::guac::guac_connect,
+            commands::guac::guac_recordings_list,
+            commands::guac::guac_recording_read,
+            commands::guac::guac_demo_recording,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Beehaven Tauri application");

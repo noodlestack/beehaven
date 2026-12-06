@@ -3,6 +3,8 @@ pub mod demo;
 pub mod diagnostics;
 pub mod error;
 pub mod git;
+pub mod guac;
+pub mod learning;
 pub mod models;
 pub mod planner;
 pub mod queue;
