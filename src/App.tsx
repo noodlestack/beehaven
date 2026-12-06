@@ -129,7 +129,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setActiveScreen("board")}
-            className="flex items-center gap-2 border-0 bg-transparent p-0 text-base font-bold cursor-pointer"
+            className="flex items-center gap-2 border-0 bg-transparent p-0 text-base font-semibold cursor-pointer"
             style={{ color: "var(--bh-text)" }}
           >
             <svg

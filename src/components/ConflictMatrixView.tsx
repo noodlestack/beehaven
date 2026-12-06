@@ -30,7 +30,7 @@ export function ConflictMatrixView() {
       const semanticCount = rep.pairs.filter((p) => p.outcome === "SemanticConflict").length;
       showToast(
         semanticCount > 0
-          ? `▲ Caught ${semanticCount} semantic conflict(s) (passes alone, fails together)!`
+          ? `▲ Caught ${semanticCount} semantic conflict(s) (passes alone, fails together).`
           : "✔ Speculative semantic merge verification finished."
       );
     } catch (err) {
